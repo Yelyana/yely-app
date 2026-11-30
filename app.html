@@ -2266,7 +2266,7 @@ async function loadBookingForm(ci) {
     .filter(p => !p.one_time_only || !alreadyBoughtIds.has(p.id))
     .filter(p => {
       if (isPractice) return (p.for_practice && !p.heures_creuses) || p.type === 'abo_illimite';
-      if (ciIsHC) return p.heures_creuses || p.type === 'abo_illimite' || p[flag];
+      if (ciIsHC) return (p.heures_creuses && p[flag]) || p.type === 'abo_illimite' || (!p.heures_creuses && p[flag]);
       if (p.heures_creuses) return false;
       return p[flag];
     })
@@ -2274,7 +2274,7 @@ async function loadBookingForm(ci) {
       const isAbo = p => p.type === 'abo_illimite' || p.type === 'abo_mensuel';
       if (isAbo(a) && !isAbo(b)) return 1;
       if (!isAbo(a) && isAbo(b)) return -1;
-      if (isAbo(a) && isAbo(b)) return (a.sort_order || 0) - (b.sort_order || 0);
+      if (isAbo(a) && isAbo(b)) return (a.type === 'abo_illimite') - (b.type === 'abo_illimite') || (a.sessions_per_week || 0) - (b.sessions_per_week || 0) || (a.price_cents || 0) - (b.price_cents || 0);
       return sortForfaits(a, b);
     });
 
@@ -2315,8 +2315,10 @@ async function loadBookingForm(ci) {
   }
 
   let buyHtml = '';
+  const _buyAbo = { std: '', hcAvec: '', hcSans: '' };
   (availableProducts || []).forEach(p => {
     const isAbo = p.type === 'abo_illimite' || p.type === 'abo_mensuel';
+    const _before = buyHtml; buyHtml = '';
     const isIllimite = p.type === 'abo_illimite';
     const kidsTag = (p.for_kids || p.for_parent_enfant) ? `<span style="font-size:10px;background:rgba(155,125,219,0.2);color:var(--violet-light);padding:1px 6px;border-radius:4px;margin-left:6px">Pole Kids</span>` : '';
     const desc = isIllimite ? '+ practice libre ✨' : esc(p.description || '') + (p.sessions_count && p.type !== 'unite' ? ' · ' + p.sessions_count + ' cours' : '');
@@ -2355,7 +2357,15 @@ async function loadBookingForm(ci) {
         </button>` : ''}
       </div>`;
     }
+    const _html = buyHtml; buyHtml = _before;
+    if (isAbo) { _buyAbo[p.heures_creuses ? (p.for_reformer ? 'hcAvec' : 'hcSans') : 'std'] += _html; } else { buyHtml += _html; }
   });
+  {
+    const _h = (t, d) => `<div style="font-size:13px;font-weight:600;color:var(--violet-light);margin:14px 0 2px">${t}</div><div style="font-size:11px;color:var(--text3);margin-bottom:10px">${d}</div>`;
+    if (_buyAbo.std) buyHtml += `<div style="font-size:13px;font-weight:600;color:#c084fc;margin:14px 0 8px">✨ Abonnements mensuels</div>` + _buyAbo.std;
+    if (_buyAbo.hcAvec) buyHtml += _h('🌅 Heures creuses AVEC Reformer', 'Lun–Ven, cours démarrant entre 9h et 16h30 · Pilates Reformer inclus.') + _buyAbo.hcAvec;
+    if (_buyAbo.hcSans) buyHtml += _h('🌅 Heures creuses SANS Reformer', 'Lun–Ven, cours démarrant entre 9h et 16h30 · Pilates Reformer non inclus.') + _buyAbo.hcSans;
+  }
 
   const hasExisting = subs?.length || credits?.length;
   const spotsText = ci.spots_remaining > 0 ? `${ci.spots_remaining} place${ci.spots_remaining > 1 ? 's' : ''} restante${ci.spots_remaining > 1 ? 's' : ''}` : '';
