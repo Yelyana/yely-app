@@ -3972,7 +3972,7 @@ async function loadBoutique() {
   const renderAbo = p => {
     const nameLower = (p.name + ' ' + (p.description || '')).toLowerCase();
     const isIllimite = p.type === 'abo_illimite';
-    const is2x = !isIllimite && /2x|x2|2 fois|deux fois|2\/semaine/.test(nameLower);
+    const is2x = !isIllimite && /2[x×]|[x×]2|2 fois|deux fois|2\/semaine/.test(nameLower);
     const coursesPerMonth = is2x ? 8 : 4;
     const freq = is2x ? '2 cours/semaine' : '1 cours/semaine';
     const aboDisplayPrice = p.price_cents;
