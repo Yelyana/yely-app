@@ -2324,8 +2324,10 @@ async function loadBookingForm(ci) {
     const desc = isIllimite ? '+ practice libre ✨' : esc(p.description || '') + (p.sessions_count && p.type !== 'unite' ? ' · ' + p.sessions_count + ' cours' : '');
     const installmentPrice = p.allow_installments ? Math.ceil(p.price_cents / 3) : null;
 
-    if (isAbo && p.engagement_price_cents) {
-      // Deux boutons côte à côte (ou un seul si engagement_only)
+    if (isAbo) {
+      buyHtml += renderAboCard(p);
+    } else if (false) {
+      // (ancien affichage — remplacé par renderAboCard) (ou un seul si engagement_only)
       buyHtml += `<div class="cours-card" style="margin-bottom:8px;padding:12px 14px">
         <div style="font-size:14px;font-weight:500;color:var(--violet);margin-bottom:8px">${esc(p.name)}${kidsTag}</div>
         ${desc ? `<div style="font-size:11px;color:var(--text3);margin-bottom:10px">${desc}</div>` : ''}
@@ -3979,37 +3981,7 @@ async function loadBoutique() {
     </div>`;
   };
 
-  const renderAbo = p => {
-    const nameLower = (p.name + ' ' + (p.description || '')).toLowerCase();
-    const isIllimite = p.type === 'abo_illimite';
-    const is2x = !isIllimite && /2[x×]|[x×]2|2 fois|deux fois|2\/semaine/.test(nameLower);
-    const coursesPerMonth = is2x ? 8 : 4;
-    const freq = is2x ? '2 cours/semaine' : '1 cours/semaine';
-    const aboDisplayPrice = p.price_cents;
-    const aboEngDisplayPrice = p.engagement_price_cents;
-    const pricePerCourse = isIllimite ? null : (aboDisplayPrice / coursesPerMonth / 100).toFixed(2).replace('.',',');
-    const engPricePerCourse = (isIllimite || !aboEngDisplayPrice) ? null : (aboEngDisplayPrice / coursesPerMonth / 100).toFixed(2).replace('.',',');
-    return `
-    <div class="card card-sm" style="margin-bottom:12px">
-      <div style="margin-bottom:10px">
-        <div style="font-size:15px;font-weight:500">${esc(p.name)}</div>
-        <div style="font-size:12px;color:var(--text3);margin-top:3px">${esc(p.description || '')}</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        ${!p.engagement_only ? `<button class="btn btn-ghost btn-sm" style="flex:1;min-width:120px;display:flex;flex-direction:column;align-items:center;padding:10px 8px;border:1px solid var(--border);border-radius:12px" onclick="confirmAndPay(${p.id}, false)">
-          <span style="font-size:13px;color:var(--text2)">Sans engagement</span>
-          <span style="font-size:18px;font-weight:600;color:var(--violet-light)">${(aboDisplayPrice/100).toFixed(0)}€<span style="font-size:11px;font-weight:400">/mois</span></span>
-          ${pricePerCourse ? `<span style="font-size:10px;color:var(--text3)">soit ${pricePerCourse}€/cours (${freq})</span>` : `<span style="font-size:10px;color:var(--text3)">+ practice libre ✨</span>`}
-        </button>` : ''}
-        ${p.engagement_price_cents ? `<button class="btn btn-primary btn-sm" style="flex:1;min-width:120px;display:flex;flex-direction:column;align-items:center;padding:10px 8px;border-radius:12px" onclick="confirmAndPay(${p.id}, true)">
-          <span style="font-size:11px;opacity:0.85">Engagement ${p.engagement_months} mois ⭐</span>
-          <span style="font-size:18px;font-weight:600">${(aboEngDisplayPrice/100).toFixed(0)}€<span style="font-size:11px;font-weight:400">/mois</span></span>
-          ${engPricePerCourse ? `<span style="font-size:10px;opacity:0.75">soit ${engPricePerCourse}€/cours (${freq})</span>` : `<span style="font-size:10px;opacity:0.75">+ practice libre ✨</span>`}
-          <span style="font-size:10px;opacity:0.7">12 mois · reconduction auto</span>
-        </button>` : ''}
-      </div>
-    </div>`;
-  };
+  const renderAbo = renderAboCard;
 
   const renderKidsSection = (list, label, emoji) => {
     if (!list.length) return '';
@@ -4186,6 +4158,38 @@ async function loadBoutique() {
     </div>
     <div style="height:8px"></div>`;
 }
+
+function renderAboCard(p) {
+    const nameLower = (p.name + ' ' + (p.description || '')).toLowerCase();
+    const isIllimite = p.type === 'abo_illimite';
+    const is2x = !isIllimite && /2[x×]|[x×]2|2 fois|deux fois|2\/semaine/.test(nameLower);
+    const coursesPerMonth = is2x ? 8 : 4;
+    const freq = is2x ? '2 cours/semaine' : '1 cours/semaine';
+    const aboDisplayPrice = p.price_cents;
+    const aboEngDisplayPrice = p.engagement_price_cents;
+    const pricePerCourse = isIllimite ? null : (aboDisplayPrice / coursesPerMonth / 100).toFixed(2).replace('.',',');
+    const engPricePerCourse = (isIllimite || !aboEngDisplayPrice) ? null : (aboEngDisplayPrice / coursesPerMonth / 100).toFixed(2).replace('.',',');
+    return `
+    <div class="card card-sm" style="margin-bottom:12px">
+      <div style="margin-bottom:10px">
+        <div style="font-size:15px;font-weight:500">${esc(p.name)}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:3px">${esc(p.description || '')}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${!p.engagement_only ? `<button class="btn btn-ghost btn-sm" style="flex:1;min-width:120px;display:flex;flex-direction:column;align-items:center;padding:10px 8px;border:1px solid var(--border);border-radius:12px" onclick="confirmAndPay(${p.id}, false)">
+          <span style="font-size:13px;color:var(--text2)">Sans engagement</span>
+          <span style="font-size:18px;font-weight:600;color:var(--violet-light)">${(aboDisplayPrice/100).toFixed(0)}€<span style="font-size:11px;font-weight:400">/mois</span></span>
+          ${pricePerCourse ? `<span style="font-size:10px;color:var(--text3)">soit ${pricePerCourse}€/cours (${freq})</span>` : `<span style="font-size:10px;color:var(--text3)">+ practice libre ✨</span>`}
+        </button>` : ''}
+        ${p.engagement_price_cents ? `<button class="btn btn-primary btn-sm" style="flex:1;min-width:120px;display:flex;flex-direction:column;align-items:center;padding:10px 8px;border-radius:12px" onclick="confirmAndPay(${p.id}, true)">
+          <span style="font-size:11px;opacity:0.85">Engagement ${p.engagement_months} mois ⭐</span>
+          <span style="font-size:18px;font-weight:600">${(aboEngDisplayPrice/100).toFixed(0)}€<span style="font-size:11px;font-weight:400">/mois</span></span>
+          ${engPricePerCourse ? `<span style="font-size:10px;opacity:0.75">soit ${engPricePerCourse}€/cours (${freq})</span>` : `<span style="font-size:10px;opacity:0.75">+ practice libre ✨</span>`}
+          <span style="font-size:10px;opacity:0.7">12 mois · reconduction auto</span>
+        </button>` : ''}
+      </div>
+    </div>`;
+  }
 
 function confirmAndPayInstallments(productId, applyStudentDiscount = false) {
   const p = window._boutiqueProducts?.[productId];
