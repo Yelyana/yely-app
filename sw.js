@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yely-v490';
+const CACHE_NAME = 'yely-v491';
 
 self.addEventListener('install', e => { self.skipWaiting(); });
 
