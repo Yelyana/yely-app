@@ -4045,8 +4045,17 @@ async function loadBoutique() {
   const hcSection = heuresCruesforFaits.length ? `
     <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
       <div style="font-size:14px;font-weight:600;color:var(--text1);margin-bottom:4px">🌅 Heures Creuses</div>
-      <div style="font-size:11px;color:var(--text3);margin-bottom:14px">Utilisable uniquement sur les cours Heures Creuses.</div>
-      ${heuresCruesforFaits.map(renderForfait).join('')}
+      <div style="font-size:11px;color:var(--text3);margin-bottom:14px">Utilisable uniquement sur les cours Heures Creuses (lun–ven, cours démarrant entre 9h et 16h30).</div>
+      ${(() => {
+        const isAboHC = p => p.type === 'abo_mensuel' || p.type === 'abo_illimite';
+        const hcAvec = heuresCruesforFaits.filter(p => isAboHC(p) && p.for_reformer);
+        const hcSans = heuresCruesforFaits.filter(p => isAboHC(p) && !p.for_reformer);
+        const hcAutres = heuresCruesforFaits.filter(p => !isAboHC(p));
+        const sub = (t, d, list) => list.length ? `<div style="font-size:13px;font-weight:600;color:var(--violet-light);margin:14px 0 2px">${t}</div><div style="font-size:11px;color:var(--text3);margin-bottom:10px">${d}</div>${[...list].sort((a,b)=>a.price_cents-b.price_cents).map(renderForfait).join('')}` : '';
+        return sub('🌅 Heures creuses AVEC Reformer', 'Toutes disciplines, Pilates Reformer inclus.', hcAvec)
+          + sub('🌅 Heures creuses SANS Reformer', 'Toutes disciplines sauf le Pilates Reformer (non inclus).', hcSans)
+          + (hcAutres.length ? sub('Cartes et cours', '', hcAutres) : '');
+      })()}
     </div>` : '';
 
   const giftCardBanner = '';
