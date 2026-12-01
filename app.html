@@ -3363,7 +3363,7 @@ async function loadProgression() {
       </div>`).join('')}
       ${(subs || []).map(s => `<div class="settings-row" style="cursor:default">
         <div><div style="font-size:13px">${esc(s.products.name)}</div><div style="font-size:11px;color:var(--green)">Actif</div></div>
-        <div style="font-size:11px;color:var(--text3)">jusqu'au ${formatDate(s.current_period_end)}</div>
+        <div style="font-size:11px;color:var(--text3)">${renewalLabel(s) ? 'renouvellement le ' + renewalLabel(s) : ''}</div>
       </div>`).join('')}
     </div>` : `
     <div class="card card-sm" style="text-align:center;margin-bottom:12px">
@@ -4741,6 +4741,7 @@ async function loadProfil() {
       `; })() : s.products.type === 'abo_mensuel' && s.products.sessions_per_week ? `
         <div style="font-size:13px;color:var(--green);margin-bottom:2px">${s.products.sessions_per_week}x / semaine</div>
       ` : `<div style="font-size:12px;color:var(--text2)">Illimité ✨</div>`}
+      ${renewalLabel(s) ? `<div style="font-size:12px;color:var(--text2);margin-top:6px">🔄 Prochain renouvellement : <strong>${renewalLabel(s)}</strong></div>` : ''}
       ${s.engagement_until ? `<div style="font-size:11px;color:var(--text3);margin-top:4px">⭐ Engagement jusqu'au ${new Date(s.engagement_until).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</div>` : ''}
       <div style="display:flex;gap:8px;margin-top:10px">
         <button onclick="openStripePortal()" style="flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:8px;color:var(--text3);font-size:12px;cursor:pointer">📄 Factures →</button>
@@ -5191,6 +5192,26 @@ function formatMonthRange(d1, d2) {
 }
 function formatPrice(cents) {
   return (cents / 100).toFixed(2).replace('.', ',') + ' €';
+}
+// Prochain renouvellement d'un abonnement (le prélèvement tombe le même jour du mois que la souscription)
+function nextRenewalDate(s) {
+  const base = new Date(s.current_period_start || s.created_at || s.started_at);
+  if (isNaN(base)) return null;
+  const now = new Date();
+  const day = base.getDate();
+  let n = 1, d;
+  do {
+    d = new Date(base.getFullYear(), base.getMonth() + n, 1, base.getHours(), base.getMinutes());
+    const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(day, last));
+    n++;
+  } while (d <= now && n < 600);
+  return d;
+}
+function renewalLabel(s) {
+  if (!s.stripe_subscription_id) return '';
+  const d = nextRenewalDate(s);
+  return d ? d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 }
 function subResetDate(startedAt) {
   const start = new Date(startedAt);
