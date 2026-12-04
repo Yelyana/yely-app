@@ -4222,26 +4222,31 @@ async function confirmAndPay(productId, engagement, applyStudentDiscount = false
   const label = engagement ? `${p.name} — Engagement ${p.engagement_months} mois` : p.name;
   const dateADateMention = isAbo ? `<div style="font-size:12px;color:var(--text3);margin-top:4px">📆 De date à date : le prélèvement revient chaque mois à la date d'aujourd'hui</div>` : '';
   const engagementMention = engagement ? `<div style="font-size:12px;color:var(--text3);margin-top:4px">Engagement ${p.engagement_months} mois · reconduction automatique</div>` : '';
-  // Déduction cours découverte : -18€ sur abonnement ou carte, dans les 7 jours suivant l'achat du cours découverte
+  // Déduction cours découverte : -18€ sur abonnement ou carte, jusqu'à 7 jours après le cours découverte effectué
   let hasDiscoveryPack = false;
   const isEligibleForDiscovery = p.type !== 'unite';
   if (isEligibleForDiscovery) {
     try {
       const [creditsRes, profRes] = await Promise.all([
-        db.from('student_credits').select('sessions_remaining, purchased_at, products(name, id)').eq('student_id', currentUser.id),
+        db.from('student_credits').select('id, expires_at, products(name, id)').eq('student_id', currentUser.id),
         db.from('profiles').select('discovery_discount_used_at').eq('id', currentUser.id).single(),
       ]);
       const NOW = new Date();
-      const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-      const discoveryCredit = (creditsRes.data || []).find(c => {
-        if (c.expires_at && new Date(c.expires_at) < NOW) return false;
-        return /découverte/i.test(c.products?.name || '');
-      });
-      const hasActivePack = !!discoveryCredit;
-      const withinSevenDays = discoveryCredit?.purchased_at
-        ? (NOW.getTime() - new Date(discoveryCredit.purchased_at).getTime()) <= SEVEN_DAYS_MS
-        : false;
-      hasDiscoveryPack = hasActivePack && withinSevenDays && !profRes.data?.discovery_discount_used_at;
+      const today = NOW.toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+      let eligible = false;
+      for (const c of (creditsRes.data || []).filter(c => /découverte/i.test(c.products?.name || ''))) {
+        const { data: bks } = await db.from('bookings')
+          .select('attended, course_instances!inner(date, status)')
+          .eq('credit_id', c.id).eq('status', 'confirmed');
+        const done = (bks || [])
+          .filter(b => b.attended !== false && b.course_instances.status !== 'cancelled' && b.course_instances.date <= today)
+          .map(b => b.course_instances.date).sort()[0];
+        if (done) {
+          const end = new Date(done + 'T12:00:00Z'); end.setUTCDate(end.getUTCDate() + 7);
+          if (today <= end.toISOString().slice(0, 10)) eligible = true;
+        } else if (!c.expires_at || new Date(c.expires_at) >= NOW) eligible = true;
+      }
+      hasDiscoveryPack = eligible && !profRes.data?.discovery_discount_used_at;
     } catch(_) {}
   }
 
