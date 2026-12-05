@@ -483,6 +483,9 @@ src="https://www.facebook.com/tr?id=1091402319884215&ev=PageView&noscript=1"
       <div class="serif" style="font-size:22px;color:var(--violet);font-style:italic;line-height:1.5" id="phrase-du-jour"></div>
     </div>
 
+    <!-- Nouveautés du studio (liste STUDIO_NEWS dans le script) -->
+    <div id="studio-news" style="display:none;margin-bottom:14px"></div>
+
     <!-- Demandes en attente (accès offert) -->
     <div id="pending-approvals-widget" style="display:none"></div>
 
@@ -1297,7 +1300,46 @@ async function updateNotifBadge() {
   });
 }
 
+// ── Bannière « Nouveautés » de l'accueil ─────────────────────
+// Pour ajouter une nouveauté : une ligne ci-dessous. « until » (AAAA-MM-JJ) = dernier jour d'affichage.
+const STUDIO_NEWS = [
+  { until: '2026-12-06', emoji: '💃', tag: 'Workshop', title: 'Pole Expression avec Pola', text: 'Dimanche 6 décembre, 14h30-16h30 · 36 €.', cta: 'Voir le planning', go: 'reserver' },
+  { until: '2026-12-12', emoji: '🙃', tag: 'Workshop', title: 'Pole Inversions avec Cassandra', text: 'Samedi 12 décembre, 14h30-16h · 30 € · Débutant et intermédiaire.', cta: 'Voir le planning', go: 'reserver' },
+  { until: '2026-12-19', emoji: '🎄', tag: 'Samedi 19 décembre', title: 'L’après-midi de Noël du studio', text: 'De 14h à 17h30 : goûter, brocante et entraînement libre. Invite tes proches et montre-leur ce que tu sais faire ! Envie de ramener des affaires dont tu ne te sers plus pour la brocante vide-grenier ? Écris-nous.', cta: 'Écrire au studio', url: 'mailto:hello@yelyintheair.com?subject=No%C3%ABl%20du%2019%20d%C3%A9cembre' },
+  { emoji: '🌙', tag: 'Partenaire', title: 'EMA Méditation : -37 %', text: 'Sur l’abonnement annuel de l’application de méditation, avec le lien du studio (lien de parrainage d’Ana).', cta: 'Profiter de l’offre', url: 'https://emameditation.com/ana-da-silva' },
+  { emoji: '🌿', tag: 'Bien-être', title: 'Les soins avec Aude', text: 'Prends un moment pour toi au studio.', cta: 'Découvrir les soins', go: 'studio-plus' },
+];
+let _newsTimer = null;
+function renderStudioNews() {
+  const el = document.getElementById('studio-news');
+  if (!el) return;
+  const today = localDateStr(new Date());
+  const items = STUDIO_NEWS.filter(n => !n.until || n.until >= today);
+  clearInterval(_newsTimer);
+  if (!items.length) { el.style.display = 'none'; return; }
+  const btn = 'display:inline-block;background:#fff;color:#3D1554;border:none;border-radius:50px;padding:8px 16px;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit';
+  el.style.display = 'block';
+  el.innerHTML = `<div id="news-track" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none">${items.map(n => `
+    <div style="flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start;background:linear-gradient(135deg,#3D1554,#7B4FA6);color:#fff;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:6px">
+      <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;opacity:.8">${n.emoji} ${n.tag}</div>
+      <div class="serif" style="font-size:20px;line-height:1.25">${n.title}</div>
+      <div style="font-size:12px;line-height:1.55;opacity:.9;flex:1">${n.text}</div>
+      ${n.url ? `<a href="${n.url}" target="_blank" rel="noopener" style="${btn}">${n.cta} →</a>` : `<button onclick="navigate('${n.go}')" style="${btn}">${n.cta} →</button>`}
+    </div>`).join('')}</div>
+    ${items.length > 1 ? `<div id="news-dots" style="display:flex;justify-content:center;gap:6px;margin-top:8px">${items.map((_, i) => `<span style="width:7px;height:7px;border-radius:50%;background:var(--violet);opacity:${i ? .25 : 1}"></span>`).join('')}</div>` : ''}`;
+  const track = document.getElementById('news-track');
+  const index = () => Math.round(track.scrollLeft / (track.clientWidth + 10));
+  track.onscroll = () => document.querySelectorAll('#news-dots span').forEach((d, i) => d.style.opacity = i === index() ? 1 : .25);
+  let pauseUntil = 0;
+  track.ontouchstart = track.onpointerdown = () => { pauseUntil = Date.now() + 20000; };
+  if (items.length > 1) _newsTimer = setInterval(() => {
+    if (Date.now() < pauseUntil || !track.clientWidth) return;
+    track.scrollTo({ left: ((index() + 1) % items.length) * (track.clientWidth + 10), behavior: 'smooth' });
+  }, 6000);
+}
+
 async function loadHome() {
+  renderStudioNews();
   if (!currentProfile) { showToast('Chargement du profil…'); return; }
   updateNotifBadge();
   const hour = new Date().getHours();
