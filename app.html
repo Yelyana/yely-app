@@ -521,20 +521,6 @@ src="https://www.facebook.com/tr?id=1091402319884215&ev=PageView&noscript=1"
       </div>
     </div>
 
-    <!-- Mini progression widget -->
-    <div class="card" onclick="navigate('journal')" style="cursor:pointer;padding:16px">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-        <div class="section-label" style="margin:0">Ma progression</div>
-        <span style="font-size:12px;color:var(--text3)">Voir tout ›</span>
-      </div>
-      <div class="stat-row" style="margin-bottom:12px">
-        <div class="stat-box"><div class="stat-val" id="stat-cours">0</div><div class="stat-lbl">Cours</div></div>
-        <div class="stat-box"><div class="stat-val" style="color:#B8960A" id="stat-victoires">0</div><div class="stat-lbl">Victoires ⭐</div></div>
-        <div class="stat-box"><div class="stat-val" id="stat-credits">–</div><div class="stat-lbl">Crédit(s)</div></div>
-      </div>
-      <div id="home-mini-chart"></div>
-    </div>
-
     <!-- Instagram -->
     <div class="card" style="padding:18px;background:linear-gradient(135deg,rgba(155,125,219,0.16),rgba(232,160,191,0.14));border-color:rgba(155,125,219,0.3)">
       <div class="section-label" style="margin:0 0 2px">@yelyintheair</div>
@@ -542,20 +528,6 @@ src="https://www.facebook.com/tr?id=1091402319884215&ev=PageView&noscript=1"
       <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Coulisses, progrès, moments de studio.</div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px"><a href="https://www.instagram.com/yelyintheair/" target="_blank" rel="noopener" style="aspect-ratio:1;border-radius:10px;overflow:hidden;display:block"><img src="https://yelyintheair.com/yely-images/image-7.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></a><a href="https://www.instagram.com/yelyintheair/" target="_blank" rel="noopener" style="aspect-ratio:1;border-radius:10px;overflow:hidden;display:block"><img src="https://yelyintheair.com/yely-images/workshop-pole-expression.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></a><a href="https://www.instagram.com/yelyintheair/" target="_blank" rel="noopener" style="aspect-ratio:1;border-radius:10px;overflow:hidden;display:block"><img src="https://yelyintheair.com/yely-images/salle-air.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></a><a href="https://www.instagram.com/yelyintheair/" target="_blank" rel="noopener" style="aspect-ratio:1;border-radius:10px;overflow:hidden;display:block"><img src="https://yelyintheair.com/yely-images/collectif-photo.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></a><a href="https://www.instagram.com/yelyintheair/" target="_blank" rel="noopener" style="aspect-ratio:1;border-radius:10px;overflow:hidden;display:block"><img src="https://yelyintheair.com/yely-images/workshops-cover-1.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></a><a href="https://www.instagram.com/yelyintheair/" target="_blank" rel="noopener" style="aspect-ratio:1;border-radius:10px;overflow:hidden;display:block"><img src="https://yelyintheair.com/yely-images/salle-terre.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></a></div>
       <a href="https://www.instagram.com/yelyintheair/" target="_blank" rel="noopener" style="display:block;text-align:center;background:var(--violet);color:#fff;text-decoration:none;border-radius:50px;padding:11px 20px;font-size:13px;font-weight:600">Voir notre Instagram →</a>
-    </div>
-
-    <!-- Partenaire bien-être : EMA Méditation -->
-    <div class="card" style="padding:16px;background:linear-gradient(135deg,rgba(155,125,219,0.10),rgba(155,125,219,0.03));border-color:rgba(155,125,219,0.25)">
-      <div style="display:flex;gap:12px;align-items:flex-start">
-        <div style="font-size:26px;flex-shrink:0">🌙</div>
-        <div style="flex:1;min-width:0">
-          <div class="section-label" style="margin:0 0 2px">Partenaire bien-être</div>
-          <div style="font-size:14px;font-weight:700;color:var(--violet);margin-bottom:4px">EMA Méditation</div>
-          <div style="font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:10px">Une application de méditations, de respirations et de sons relaxants pour te poser quelques minutes. En tant qu'élève de Yely, tu profites de <strong>-37 % sur l'abonnement annuel</strong>, avec 7 jours d'essai offerts.</div>
-          <a href="https://emameditation.com/ana-da-silva" target="_blank" rel="noopener" style="display:inline-block;background:var(--violet);color:#fff;text-decoration:none;border-radius:50px;padding:9px 18px;font-size:12px;font-weight:600">Découvrir l'offre →</a>
-          <div style="font-size:10px;color:var(--text3);line-height:1.4;margin-top:8px">Partenariat : ce lien est le lien de parrainage d'Ana, il ne change rien à ton prix.</div>
-        </div>
-      </div>
     </div>
 
   </div>
@@ -1305,7 +1277,7 @@ async function updateNotifBadge() {
 const STUDIO_NEWS = [
   { until: '2026-12-19', emoji: '🎄', tag: 'Samedi 19 décembre', title: 'L’après-midi de Noël du studio', text: 'De 14h à 17h30 : goûter, brocante et entraînement libre. Invite tes proches et montre-leur ce que tu sais faire ! Envie de ramener des affaires dont tu ne te sers plus pour la brocante vide-grenier ? Écris-nous.', cta: 'Écrire au studio', url: 'mailto:hello@yelyintheair.com?subject=No%C3%ABl%20du%2019%20d%C3%A9cembre' },
   { emoji: '🎉', tag: 'Privatisation', title: 'EVJF et anniversaires au studio', text: 'Privatise la salle pour fêter ça entre proches : un moment pole dance, débutant·es bienvenu·es. À partir de 180 €.', cta: 'Demander des infos', url: 'mailto:hello@yelyintheair.com?subject=EVJF%20ou%20anniversaire%20au%20studio' },
-  { emoji: '🌙', tag: 'Partenaire', title: 'EMA Méditation : -37 %', text: 'Sur l’abonnement annuel de l’application de méditation, avec le lien du studio (lien de parrainage d’Ana).', cta: 'Profiter de l’offre', url: 'https://emameditation.com/ana-da-silva' },
+  { emoji: '🌙', tag: 'Partenaire', title: 'EMA Méditation : -37 %', text: 'Sur l’abonnement annuel de l’application de méditation, avec 7 jours d’essai offerts. Lien de parrainage d’Ana, sans effet sur ton prix.', cta: 'Profiter de l’offre', url: 'https://emameditation.com/ana-da-silva' },
   { emoji: '🌿', tag: 'Bien-être', title: 'Les soins avec Aude', text: 'Prends un moment pour toi au studio.', cta: 'Découvrir les soins', go: 'studio-plus' },
 ];
 let _newsTimer = null;
@@ -1351,22 +1323,6 @@ async function loadHome() {
   const today = new Date(); const dayIndex = Math.floor((today - new Date(today.getFullYear(),0,0)) / 86400000);
   const phrase = PHRASES[dayIndex % PHRASES.length];
   document.getElementById('phrase-du-jour').textContent = '“' + phrase + '”';
-
-  // Stats + mini chart
-  const [{ count: coursCount }, { count: vicCount }, { data: recentBookings }, { data: recentVictories }] = await Promise.all([
-    db.from('bookings').select('*', { count: 'exact', head: true }).eq('student_id', currentUser.id).eq('status', 'confirmed'),
-    db.from('victories').select('*', { count: 'exact', head: true }).eq('student_id', currentUser.id),
-    db.from('bookings').select('*, course_instances(date, courses(disciplines(name)))').eq('student_id', currentUser.id).eq('status', 'confirmed').order('course_instances.date', { ascending: false }).limit(40),
-    db.from('victories').select('*').eq('student_id', currentUser.id).order('created_at', { ascending: false }).limit(20),
-  ]);
-  document.getElementById('stat-cours').textContent = coursCount || 0;
-  document.getElementById('stat-victoires').textContent = vicCount || 0;
-  document.getElementById('home-mini-chart').innerHTML = buildMiniChart(recentBookings, recentVictories);
-
-  // Crédits
-  const { data: credits } = await db.from('student_credits').select('*').eq('student_id', currentUser.id).gt('sessions_remaining', 0).order('expires_at');
-  const totalCredits = (credits || []).reduce((s, c) => s + c.sessions_remaining, 0);
-  document.getElementById('stat-credits').textContent = totalCredits > 0 ? totalCredits : '–';
 
   // Réservations en attente de validation (accès offert)
   const { data: pendingBookings } = await db.from('bookings')
