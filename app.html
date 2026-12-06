@@ -2248,7 +2248,7 @@ async function loadBookingForm(ci) {
   });
 
   // Abonnements actifs — sur practice libre, seul l'illimité compte
-  const { data: subsAll } = await db.from('subscriptions').select('*, products(*)').eq('student_id', currentUser.id).eq('status', 'active');
+  const { data: subsAll } = await db.from('subscriptions').select('*, products(*)').eq('student_id', currentUser.id).in('status', ['active','pending_cancel']);
   const subs = isPractice ? (subsAll || []).filter(s => s.products?.type === 'abo_illimite') : (subsAll || []).filter(s => s.products?.[flag] && (!s.products.heures_creuses || ciIsHC));
 
   // Produits à acheter — filtrés par le bon flag
@@ -3300,7 +3300,7 @@ async function loadProgression() {
     db.from('victories').select('*').eq('student_id', currentUser.id),
     db.from('journal_entries').select('feeling').eq('student_id', currentUser.id),
     db.from('student_credits').select('*, products(name)').eq('student_id', currentUser.id).gt('sessions_remaining', 0),
-    db.from('subscriptions').select('*, products(name)').eq('student_id', currentUser.id).eq('status', 'active'),
+    db.from('subscriptions').select('*, products(name)').eq('student_id', currentUser.id).in('status', ['active','pending_cancel']),
   ]);
 
   const total = bookings?.length || 0;
@@ -4488,7 +4488,7 @@ async function openSoinBookingModal(dateStr, slot) {
   if (existing) { showToast('Tu as déjà un soin réservé ce jour-là.'); return; }
 
   const { data: engSub } = await db.from('subscriptions')
-    .select('id').eq('student_id', currentUser.id).eq('status', 'active').not('engagement_until', 'is', null).maybeSingle();
+    .select('id').eq('student_id', currentUser.id).in('status', ['active','pending_cancel']).not('engagement_until', 'is', null).maybeSingle();
   let soinsRestants = 0;
   if (engSub) {
     const { count } = await db.from('soin_appointments')
@@ -4680,7 +4680,7 @@ async function loadProfil() {
     { count: totalVictoires },
     { data: upcomingSoins },
   ] = await Promise.all([
-    db.from('subscriptions').select('*, products(*)').eq('student_id', currentUser.id).eq('status', 'active'),
+    db.from('subscriptions').select('*, products(*)').eq('student_id', currentUser.id).in('status', ['active','pending_cancel']),
     db.from('student_credits').select('*, products(name)').eq('student_id', currentUser.id).gt('sessions_remaining', 0).order('expires_at'),
     db.from('bookings').select('*, course_instances(date, start_time, courses(custom_name, start_time, disciplines(name,color)))').eq('student_id', currentUser.id).eq('status', 'confirmed').gte('course_instances.date', today).order('course_instances(date)').limit(3),
     db.from('bookings').select('*', { count: 'exact', head: true }).eq('student_id', currentUser.id).eq('status', 'confirmed'),
@@ -5668,7 +5668,7 @@ async function loadPractice() {
 
   const [{ data: credits }, { data: subs }] = await Promise.all([
     db.from('student_credits').select('*, products(type,name)').eq('student_id', currentUser.id).gt('sessions_remaining', 0),
-    db.from('subscriptions').select('*, products(type)').eq('student_id', currentUser.id).eq('status', 'active'),
+    db.from('subscriptions').select('*, products(type)').eq('student_id', currentUser.id).in('status', ['active','pending_cancel']),
   ]);
 
   const practiceCredit = (credits || []).find(c => c.products?.for_practice);
