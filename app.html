@@ -537,6 +537,11 @@ src="https://www.facebook.com/tr?id=1091402319884215&ev=PageView&noscript=1"
     <div class="top-bar">
       <div style="display:flex;align-items:center"><img class="topbar-logo" style="height:40px;width:auto;filter:none;opacity:1;margin-right:10px;vertical-align:middle"><div class="top-bar-title">Réserver</div></div>
     </div>
+    <!-- Cours privé avec Ana : réservation sur le site -->
+    <a href="#" onclick="openPrivateBooking();return false" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:11px 16px;border:1px solid rgba(155,125,219,0.35);border-radius:14px;background:rgba(155,125,219,0.10);text-decoration:none">
+      <span style="font-size:13px;font-weight:700;color:var(--violet)">✨ Je réserve un cours privé<span style="display:block;font-size:11px;font-weight:400;color:var(--text2)">Avec Ana · en présentiel ou en visio</span></span>
+      <span style="color:var(--violet);font-size:18px">›</span>
+    </a>
     <!-- Week navigation -->
     <div class="week-nav">
       <button class="btn btn-ghost btn-sm" onclick="changeWeek(-1)">‹ Préc.</button>
@@ -552,6 +557,14 @@ src="https://www.facebook.com/tr?id=1091402319884215&ev=PageView&noscript=1"
       </div>
     </div>
     <div id="cours-list"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+
+  <!-- Réservation d'un cours privé, affichée dans l'appli -->
+  <div id="private-overlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#F0EAE0;flex-direction:column">
+    <div style="flex-shrink:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:#3D1554">
+      <button onclick="closePrivateBooking()" style="background:none;border:none;color:#fff;font-size:15px;font-weight:600;cursor:pointer;padding:4px 0">‹ Retour</button>
+    </div>
+    <iframe id="private-frame" title="Réserver un cours privé" style="flex:1;width:100%;border:0"></iframe>
   </div>
 
   <!-- JOURNAL -->
@@ -1274,6 +1287,15 @@ async function updateNotifBadge() {
 
 // ── Bannière « Nouveautés » de l'accueil ─────────────────────
 // Pour ajouter une nouveauté : une ligne ci-dessous. « until » (AAAA-MM-JJ) = dernier jour d'affichage.
+function openPrivateBooking() {
+  document.getElementById('private-frame').src = 'https://yelyintheair.com/reserver-cours-prive.html';
+  document.getElementById('private-overlay').style.display = 'flex';
+}
+function closePrivateBooking() {
+  document.getElementById('private-overlay').style.display = 'none';
+  document.getElementById('private-frame').src = 'about:blank';
+}
+
 const STUDIO_NEWS = [
   { until: '2026-12-19', emoji: '🎄', tag: 'Samedi 19 décembre', title: 'L’après-midi de Noël du studio', text: 'De 14h à 17h30 : goûter, brocante et entraînement libre. Invite tes proches et montre-leur ce que tu sais faire ! Envie de ramener des affaires dont tu ne te sers plus pour la brocante vide-grenier ? Écris-nous.', cta: 'Écrire au studio', url: 'mailto:hello@yelyintheair.com?subject=No%C3%ABl%20du%2019%20d%C3%A9cembre' },
   { emoji: '🎉', tag: 'Privatisation', title: 'EVJF et anniversaires au studio', text: 'Privatise la salle pour fêter ça entre proches : un moment pole dance, débutant·es bienvenu·es. À partir de 180 €.', cta: 'Demander des infos', url: 'mailto:hello@yelyintheair.com?subject=EVJF%20ou%20anniversaire%20au%20studio' },
