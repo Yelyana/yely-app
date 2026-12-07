@@ -558,9 +558,9 @@ src="https://www.facebook.com/tr?id=1091402319884215&ev=PageView&noscript=1"
     <div id="plan-view-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
       <div class="week-days" id="week-days" style="margin-bottom:0;flex:1"></div>
     </div>
-    <div id="cours-list"><div class="loading"><div class="spinner"></div></div></div>
     <!-- Cours privé avec Ana : réservation affichée dans l'appli -->
-    <div style="text-align:center;padding:16px 0 4px;font-size:13px;color:var(--text2);font-family:'DM Sans',sans-serif">Envie d'un cours privé ? <button onclick="openPrivateBooking()" style="background:none;border:none;padding:4px;color:var(--violet);font-family:inherit;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer">Je réserve</button></div>
+    <button onclick="openPrivateBooking()" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 14px;padding:13px 16px;border:none;border-radius:50px;background:linear-gradient(135deg,#3D1554,#7B4FA6);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer">✨ Réserver un cours privé avec Ana</button>
+    <div id="cours-list"><div class="loading"><div class="spinner"></div></div></div>
   </div>
 
   <!-- Réservation d'un cours privé, affichée dans l'appli -->
@@ -1052,7 +1052,12 @@ function navigate(screen) {
   if (deskNav) deskNav.classList.add('active');
   currentScreen = screen;
   if (screen === 'home') loadHome();
-  if (screen === 'reserver') loadReserver();
+  if (screen === 'reserver') {
+    _planFilter = { disc: '', lvl: '' };
+    document.getElementById('plan-filter-panel').style.display = 'none';
+    document.getElementById('plan-filter-btn').setAttribute('aria-expanded', false);
+    loadReserver();
+  }
   if (screen === 'journal') loadJournal();
   if (screen === 'progression') loadProgression();
   if (screen === 'profil') loadProfil();
@@ -1667,7 +1672,8 @@ const PLAN_LEVELS = [
   { k: 'intermédiaire', label: 'Intermédiaire' },
 ];
 let _planFilter = { disc: '', lvl: '' };
-try { const f = JSON.parse(localStorage.getItem('yely_plan_filter') || 'null'); if (f) _planFilter = { disc: f.disc || '', lvl: f.lvl || '' }; } catch (e) {}
+// les filtres ne sont pas mémorisés : on repart toujours du planning complet
+try { localStorage.removeItem('yely_plan_filter'); } catch (e) {}
 
 function planFiltersActive() { return !!(_planFilter.disc || _planFilter.lvl); }
 
@@ -1692,13 +1698,11 @@ function planMatches(ci) {
 
 function setPlanFilter(kind, key) {
   _planFilter[kind] = _planFilter[kind] === key ? '' : key;
-  try { localStorage.setItem('yely_plan_filter', JSON.stringify(_planFilter)); } catch (e) {}
   renderPlanFilters();
   if (_planningView === 'week') loadCoursesForWeek(); else loadCoursesForDay(selectedDay || new Date());
 }
 function clearPlanFilters() {
   _planFilter = { disc: '', lvl: '' };
-  try { localStorage.removeItem('yely_plan_filter'); } catch (e) {}
   renderPlanFilters();
   if (_planningView === 'week') loadCoursesForWeek(); else loadCoursesForDay(selectedDay || new Date());
 }
