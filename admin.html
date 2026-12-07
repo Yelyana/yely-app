@@ -183,6 +183,10 @@ select option { background: var(--bg); }
           <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z"/></svg>
           Merch
         </button>
+        <button class="nav-link" onclick="showPage('prives')" id="nav-prives">
+          <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5h18v7.5"/></svg>
+          Cours privés
+        </button>
         <button class="nav-link" onclick="showPage('soins')" id="nav-soins">
           <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>
           Soins Bien-être
@@ -258,7 +262,7 @@ async function loadAdminUser(user) {
 
   // Masquer les sections réservées à l'admin pour les assistantes
   if (data?.role === 'assistant') {
-    ['nav-revenus','nav-forfaits','nav-profs'].forEach(id => {
+    ['nav-revenus','nav-forfaits','nav-profs','nav-prives'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
     });
@@ -277,7 +281,7 @@ async function loadAdminUser(user) {
   const hash = location.hash.replace('#', '') || 'dashboard';
   const validPages = currentProfile?.role === 'assistant'
     ? ['dashboard', 'planning', 'eleves']
-    : ['dashboard', 'planning', 'eleves', 'profs', 'revenus', 'forfaits'];
+    : ['dashboard', 'planning', 'eleves', 'profs', 'revenus', 'forfaits', 'prives'];
   showPage(validPages.includes(hash) ? hash : 'dashboard');
 }
 
@@ -324,7 +328,7 @@ function showPage(page) {
   document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
   const nav = document.getElementById('nav-' + page);
   if (nav) nav.classList.add('active');
-  const pages = { dashboard: loadDashboard, planning: loadPlanning, eleves: loadEleves, profs: loadProfs, revenus: loadRevenus, forfaits: loadForfaits, cartes: loadGiftCards, merch: loadMerch, soins: loadSoins };
+  const pages = { dashboard: loadDashboard, planning: loadPlanning, eleves: loadEleves, profs: loadProfs, revenus: loadRevenus, forfaits: loadForfaits, cartes: loadGiftCards, merch: loadMerch, soins: loadSoins, prives: loadPrivateLessons };
   if (pages[page]) pages[page]();
 }
 
@@ -3768,6 +3772,70 @@ const APP_VERSION = 'v427';
     localStorage.setItem('yely_app_version', APP_VERSION);
   }
 })();
+
+// ── COURS PRIVÉS avec Ana ─────────────────────────────────
+const PRIVATE_URL = 'https://yelyintheair.com/reserver-cours-prive.html';
+async function privateCall(body) {
+  const { data: { session } } = await db.auth.getSession();
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/private-lessons`, {
+    method: 'POST', headers: { 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  return { ok: res.ok, data: await res.json().catch(() => ({})) };
+}
+async function loadPrivateLessons() {
+  const main = document.getElementById('main-content');
+  main.innerHTML = '<div class="loading"><div class="spinner"></div>Chargement…</div>';
+  const [{ data: rows, error }, { data: set }] = await Promise.all([
+    db.from('private_bookings').select('*').eq('status', 'confirmed').gte('end_at', new Date().toISOString()).order('start_at'),
+    db.from('private_settings').select('config').single(),
+  ]);
+  if (currentPage !== 'prives') return;
+  if (error || !set) { main.innerHTML = '<div class="card">Impossible de charger les cours privés.</div>'; return; }
+  window._privateConfig = set.config;
+  const when = d => new Date(d).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  main.innerHTML = `
+    <div class="page-header"><div class="page-title">Cours privés</div></div>
+    <div class="card" style="margin-bottom:16px">
+      <div id="private-agenda" style="font-size:13px;margin-bottom:10px">Vérification de l'agenda…</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px">Page de réservation : <a href="${PRIVATE_URL}" target="_blank" rel="noopener">${PRIVATE_URL}</a></div>
+      <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText(PRIVATE_URL).then(()=>showToast('Lien copié ✓'))">Copier le lien</button>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <b>À venir (${rows.length})</b>
+      ${rows.map(b => `<div style="padding:12px 0;border-top:1px solid var(--border);margin-top:8px">
+        <div><b>${esc(when(b.start_at))}</b> · ${b.place === 'visio' ? 'Visio' : b.place === 'studio' ? 'Studio, salle ' + (b.room === 'air' ? 'Air' : 'Terre') : 'Grotte (Plessis)'}</div>
+        <div style="font-size:13px">${esc(b.name)} · <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a> · <a href="mailto:${esc(b.email)}">${esc(b.email)}</a></div>
+        <div style="font-size:12px;color:var(--text3)">${esc((b.topics || []).join(', '))}${b.message ? ' — « ' + esc(b.message) + ' »' : ''}</div>
+        <button class="btn btn-ghost btn-sm" style="color:#e87a7a;margin-top:6px" onclick="cancelPrivate(${Number(b.id)})">Annuler ce cours</button>
+      </div>`).join('') || '<div style="font-size:13px;color:var(--text3);margin-top:8px">Aucune réservation pour le moment.</div>'}
+    </div>
+    <div class="card">
+      <b>Lien de la visio</b>
+      <div style="font-size:12px;color:var(--text3);margin:4px 0 8px">Un lien Google Meet permanent, envoyé dans la confirmation des cours en visio.</div>
+      <input id="private-visio" value="${esc(set.config.visio_link || '')}" placeholder="https://meet.google.com/…" style="width:100%;margin-bottom:8px">
+      <button class="btn btn-primary btn-sm" onclick="savePrivateVisio()">Enregistrer</button>
+    </div>`;
+  const check = await privateCall({ action: 'admin_check' }).catch(() => ({ ok: false }));
+  const el = document.getElementById('private-agenda');
+  if (el) el.textContent = check.ok
+    ? `✅ Agenda branché : ${check.data.events} occupation(s) lues sur les 14 prochains jours.`
+    : '⚠️ Agenda illisible : la page de réservation ne propose aucun créneau.';
+}
+async function cancelPrivate(id) {
+  if (!confirm('Annuler ce cours ? Un mail sera envoyé à la personne.')) return;
+  const r = await privateCall({ action: 'admin_cancel', id });
+  if (!r.ok) return showToast(r.data.error || 'Erreur', true);
+  showToast('Cours annulé, mail envoyé');
+  loadPrivateLessons();
+}
+async function savePrivateVisio() {
+  const link = document.getElementById('private-visio').value.trim();
+  if (link && !/^https:\/\//.test(link)) return showToast('Le lien doit commencer par https://', true);
+  const { error } = await db.from('private_settings').update({ config: { ...window._privateConfig, visio_link: link } }).eq('id', true);
+  if (error) return showToast('Erreur', true);
+  window._privateConfig.visio_link = link;
+  showToast('Lien enregistré ✓');
+}
 
 // ── SOINS BIEN-ÊTRE ──────────────────────────────────────────
 async function loadSoins() {
