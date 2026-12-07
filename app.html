@@ -2498,7 +2498,7 @@ async function bookSeries(ci, creditId) {
   const checkboxes = document.querySelectorAll('#serie-section input[type=checkbox]:checked');
   const instanceIds = Array.from(checkboxes).map(cb => parseInt(cb.dataset.instanceId));
   if (!instanceIds.length) return showToast('Aucune séance sélectionnée', true);
-  const { data: credit } = await db.from('student_credits').select('sessions_remaining, products(heures_creuses)').eq('id', creditId).eq('student_id', currentUser.id).single();
+  const { data: credit } = await db.from('student_credits').select('sessions_remaining, products(heures_creuses, price_cents)').eq('id', creditId).eq('student_id', currentUser.id).single();
   if (!credit) return showToast('Crédit introuvable', true);
   if (credit.sessions_remaining < instanceIds.length) {
     return showToast(`Pas assez de séances — il t'en faut ${instanceIds.length}, tu en as ${credit.sessions_remaining}`, true);
@@ -2506,6 +2506,20 @@ async function bookSeries(ci, creditId) {
   closeModal();
   showToast(`Réservation de ${instanceIds.length} séances en cours…`);
   let ok = 0, fail = 0;
+  // Accès offert : chaque séance part en demande à valider
+  if ((credit.products?.price_cents ?? 1) === 0) {
+    const { data: { session } } = await db.auth.getSession();
+    for (const id of instanceIds) {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/request-offered-booking`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ instance_id: id, credit_id: creditId }),
+      });
+      if (res.ok) ok++; else fail++;
+    }
+    showToast(`${ok} demande${ok > 1 ? 's' : ''} envoyée${ok > 1 ? 's' : ''} à Ana${fail ? `, ${fail} échouée${fail > 1 ? 's' : ''}` : ''}`, fail > 0);
+    return loadCoursesForDay(selectedDay || new Date());
+  }
   for (const id of instanceIds) {
     const { data: result, error } = await db.rpc('book_course', { p_instance_id: id, p_credit_id: parseInt(creditId), p_child_id: null });
     if (error || result?.error) fail++; else ok++;
