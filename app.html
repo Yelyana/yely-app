@@ -475,7 +475,7 @@ src="https://www.facebook.com/tr?id=1091402319884215&ev=PageView&noscript=1"
           <div style="font-size:22px;line-height:1">🔔</div>
           <div id="notif-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:#e87a7a;color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center"></div>
         </div>
-        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer" onclick="navigate('profil')"><div class="avatar-btn" id="home-avatar">?</div><div style="font-size:10px;font-weight:600;color:#fff;letter-spacing:0.3px">Mon profil</div></div>
+        <button type="button" onclick="navigate('profil')" style="display:flex;align-items:center;gap:8px;background:#fff;border:none;border-radius:30px;padding:4px 14px 4px 4px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.2)"><span class="avatar-btn" id="home-avatar">?</span><span style="font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:#3D1554;white-space:nowrap">Mon profil</span></button>
       </div>
     </div>
 
@@ -501,9 +501,6 @@ src="https://www.facebook.com/tr?id=1091402319884215&ev=PageView&noscript=1"
       <div class="section-label" style="margin-bottom:10px;color:#a3e635">Prochain soin 🌿</div>
       <div id="next-soin-content"></div>
     </div>
-
-    <!-- Practice card (affiché si crédits ou session active) -->
-    <div id="practice-home-card" style="display:none"></div>
 
     <!-- Journal rapide (si cours récent sans journal) -->
     <div id="journal-prompt" style="display:none" class="card">
@@ -1494,7 +1491,6 @@ async function loadHome() {
 }
 
 async function loadPracticeHomeWidget() {
-  const card = document.getElementById('practice-home-card');
   const deskBtn = document.getElementById('desk-nav-practice');
 
   const now = new Date();
@@ -1518,21 +1514,8 @@ async function loadPracticeHomeWidget() {
   });
 
   if (active) {
-    if (card) {
-      card.style.display = 'block';
-      card.innerHTML = `<div class="card" style="cursor:pointer;border-color:rgba(155,125,219,0.4)" onclick="navigate('practice')">
-        <div style="display:flex;align-items:center;gap:12px">
-          <span style="font-size:28px">🦇</span>
-          <div>
-            <div class="serif" style="font-size:18px;color:var(--violet);font-weight:300">Practice Libre</div>
-            <div style="font-size:12px;color:var(--text3);margin-top:2px">Salle ouverte — démarrer ma session →</div>
-          </div>
-        </div>
-      </div>`;
-    }
     if (deskBtn) deskBtn.style.display = '';
   } else {
-    if (card) card.style.display = 'none';
     if (deskBtn) deskBtn.style.display = 'none';
   }
 }
