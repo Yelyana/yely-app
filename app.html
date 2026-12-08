@@ -616,6 +616,7 @@ src="https://www.facebook.com/tr?id=1091402319884215&ev=PageView&noscript=1"
     <div class="top-bar">
       <div style="display:flex;align-items:center"><img class="topbar-logo" style="height:40px;width:auto;filter:none;opacity:1;margin-right:10px;vertical-align:middle"><div class="top-bar-title">Mon profil</div></div>
     </div>
+    <div id="profil-private" class="card" style="display:none"></div>
     <div id="profil-content"><div class="loading"><div class="spinner"></div></div></div>
   </div>
 
@@ -1057,7 +1058,7 @@ function navigate(screen) {
   }
   if (screen === 'journal') loadJournal();
   if (screen === 'progression') loadProgression();
-  if (screen === 'profil') loadProfil();
+  if (screen === 'profil') { loadProfil(); loadPrivateCard(); }
   if (screen === 'boutique') loadBoutique();
   if (screen === 'merch') loadMerch();
   if (screen === 'communaute') loadCommunaute();
@@ -1293,13 +1294,41 @@ async function updateNotifBadge() {
 
 // ── Bannière « Nouveautés » de l'accueil ─────────────────────
 // Pour ajouter une nouveauté : une ligne ci-dessous. « until » (AAAA-MM-JJ) = dernier jour d'affichage.
-function openPrivateBooking() {
-  document.getElementById('private-frame').src = 'https://yelyintheair.com/reserver-cours-prive.html';
+// Encadré « Cours privés » : affiché seulement s'il reste des séances ou un cours à venir
+async function loadPrivateCard() {
+  const box = document.getElementById('profil-private');
+  box.style.display = 'none';
+  try {
+    const { data: { session } } = await db.auth.getSession();
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/private-lessons`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'mine' }),
+    });
+    if (!res.ok) return;
+    const { packs, upcoming } = await res.json();
+    if (!packs.length && !upcoming.length) return;
+    const btn = (label, query, style = 'btn-ghost') => `<button class="btn ${style} btn-sm" onclick="openPrivateBooking('${encodeURI(query)}')">${label}</button>`;
+    box.innerHTML = '<div class="section-label" style="margin-bottom:10px">Cours privés</div>'
+      + packs.map(p => `<div style="margin-bottom:12px">
+          <div style="font-size:15px;font-weight:600">${p.left} séance${p.left > 1 ? 's' : ''} sur ${p.total} · ${p.kind === 'visio' ? 'visio' : 'présentiel'}</div>
+          ${p.until ? `<div style="font-size:12px;color:var(--text3);margin-bottom:6px">À utiliser jusqu'au ${esc(p.until)}</div>` : ''}
+          ${btn('Réserver', '?seances=' + p.token, 'btn-primary')}
+        </div>`).join('')
+      + upcoming.map(u => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--border);padding-top:8px;margin-top:8px">
+          <div style="font-size:13px">${esc(u.when)}</div>${btn('Annuler', '?annuler=' + u.token)}
+        </div>`).join('');
+    box.style.display = 'block';
+  } catch (e) { console.warn('cours privés', e); }
+}
+function openPrivateBooking(query = '') {
+  document.getElementById('private-frame').src = 'https://yelyintheair.com/reserver-cours-prive.html' + query;
   document.getElementById('private-overlay').style.display = 'flex';
 }
 function closePrivateBooking() {
   document.getElementById('private-overlay').style.display = 'none';
   document.getElementById('private-frame').src = 'about:blank';
+  if (document.getElementById('screen-profil').classList.contains('active')) loadPrivateCard();
 }
 
 const STUDIO_NEWS = [
