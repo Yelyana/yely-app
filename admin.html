@@ -3816,6 +3816,7 @@ async function loadPrivateLessons() {
         const used = (o.private_bookings || []).filter(b => b.status === 'confirmed' || b.late_cancel).length;
         return `<div style="padding:10px 0;border-top:1px solid var(--border);margin-top:8px;font-size:13px">
           <b>${esc(o.name)}</b> · ${o.formula === 'pack' ? 'Pack' : o.formula === 'decouverte' ? 'Découverte' : 'Unité'} ${o.kind === 'visio' ? 'visio' : 'présentiel'} · ${o.source === 'manual' ? 'ajouté à la main' : (o.price_cents / 100) + ' € en ligne'} · reste ${Math.max(0, o.credits - used)}/${o.credits}
+          ${o.to_pay ? `<span style="color:#e8a24a;font-weight:700"> · À régler${o.price_cents ? ' ' + (o.price_cents / 100) + ' €' : ''}</span> <button class="btn btn-primary btn-sm" onclick="markPrivatePaid(${Number(o.id)})">Réglé</button>` : ''}
           <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText(PRIVATE_URL + '?seances=${esc(o.token)}').then(()=>showToast('Lien copié ✓'))">Copier son lien</button>
         </div>`;
       }).join('') || '<div style="font-size:13px;color:var(--text3);margin-top:8px">Aucun paiement pour le moment.</div>'}
@@ -3826,6 +3827,7 @@ async function loadPrivateLessons() {
         <input id="po-phone" placeholder="Téléphone">
         <select id="po-formula"><option value="unite">1 séance</option><option value="pack">Pack 4 séances</option></select>
         <select id="po-kind"><option value="presentiel">Présentiel</option><option value="visio">Visio</option></select>
+        <label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="po-topay" style="width:auto"> Pas encore réglé</label>
         <button class="btn btn-primary btn-sm" onclick="addPrivateOrder()">Ajouter</button>
       </div>
     </div>
@@ -3848,13 +3850,22 @@ async function cancelPrivate(id) {
   showToast('Cours annulé, mail envoyé');
   loadPrivateLessons();
 }
+async function markPrivatePaid(id) {
+  if (!confirm('Marquer ce pack comme réglé ?')) return;
+  const { error } = await db.from('private_orders').update({ to_pay: false, paid_at: new Date().toISOString() }).eq('id', id);
+  if (error) return showToast(error.message, true);
+  showToast('Réglé ✓');
+  loadPrivateLessons();
+}
 async function addPrivateOrder() {
   const v = id => document.getElementById(id).value.trim();
   if (!v('po-name') || !v('po-email')) return showToast('Nom et mail obligatoires', true);
   const formula = v('po-formula');
   const { data, error } = await db.from('private_orders').insert({
     name: v('po-name'), email: v('po-email').toLowerCase(), phone: v('po-phone'), formula, kind: v('po-kind'),
-    credits: formula === 'pack' ? 4 : 1, source: 'manual', status: 'paid', paid_at: new Date().toISOString(),
+    credits: formula === 'pack' ? 4 : 1, source: 'manual',
+    to_pay: document.getElementById('po-topay').checked,
+    price_cents: { presentiel: { unite: 6000, pack: 20000 }, visio: { unite: 5000, pack: 16000 } }[v('po-kind')][formula] * (document.getElementById('po-topay').checked ? 1 : 0), status: 'paid', paid_at: new Date().toISOString(),
   }).select('token').single();
   if (error) return showToast(error.message, true);
   await navigator.clipboard.writeText(PRIVATE_URL + '?seances=' + data.token).catch(() => {});
