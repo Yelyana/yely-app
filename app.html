@@ -1321,7 +1321,20 @@ async function loadPrivateCard() {
     box.style.display = 'block';
   } catch (e) { console.warn('cours privés', e); }
 }
-function openPrivateBooking(query = '') {
+async function openPrivateBooking(query = '') {
+  // Bouton général : s'il reste des séances payées, on ouvre directement la réservation sans paiement
+  if (!query) {
+    try {
+      const { data: { session } } = await db.auth.getSession();
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/private-lessons`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'mine' }),
+      });
+      const pack = res.ok ? (await res.json()).packs[0] : null;
+      if (pack) query = '?seances=' + pack.token;
+    } catch (e) { console.warn('cours privés', e); }
+  }
   document.getElementById('private-frame').src = 'https://yelyintheair.com/reserver-cours-prive.html' + query;
   document.getElementById('private-overlay').style.display = 'flex';
 }
