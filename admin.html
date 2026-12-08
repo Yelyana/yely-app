@@ -3785,9 +3785,10 @@ async function privateCall(body) {
 async function loadPrivateLessons() {
   const main = document.getElementById('main-content');
   main.innerHTML = '<div class="loading"><div class="spinner"></div>Chargement…</div>';
-  const [{ data: rows, error }, { data: set }] = await Promise.all([
+  const [{ data: rows, error }, { data: set }, { data: orders }] = await Promise.all([
     db.from('private_bookings').select('*').eq('status', 'confirmed').gte('end_at', new Date().toISOString()).order('start_at'),
     db.from('private_settings').select('config').single(),
+    db.from('private_orders').select('*, private_bookings(status, late_cancel)').eq('status', 'paid').order('paid_at', { ascending: false }).limit(60),
   ]);
   if (currentPage !== 'prives') return;
   if (error || !set) { main.innerHTML = '<div class="card">Impossible de charger les cours privés.</div>'; return; }
@@ -3809,6 +3810,25 @@ async function loadPrivateLessons() {
         <button class="btn btn-ghost btn-sm" style="color:#e87a7a;margin-top:6px" onclick="cancelPrivate(${Number(b.id)})">Annuler ce cours</button>
       </div>`).join('') || '<div style="font-size:13px;color:var(--text3);margin-top:8px">Aucune réservation pour le moment.</div>'}
     </div>
+    <div class="card" style="margin-bottom:16px">
+      <b>Paiements et séances</b>
+      ${(orders || []).map(o => {
+        const used = (o.private_bookings || []).filter(b => b.status === 'confirmed' || b.late_cancel).length;
+        return `<div style="padding:10px 0;border-top:1px solid var(--border);margin-top:8px;font-size:13px">
+          <b>${esc(o.name)}</b> · ${o.formula === 'pack' ? 'Pack' : o.formula === 'decouverte' ? 'Découverte' : 'Unité'} ${o.kind === 'visio' ? 'visio' : 'présentiel'} · ${o.source === 'manual' ? 'ajouté à la main' : (o.price_cents / 100) + ' € en ligne'} · reste ${Math.max(0, o.credits - used)}/${o.credits}
+          <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText(PRIVATE_URL + '?seances=${esc(o.token)}').then(()=>showToast('Lien copié ✓'))">Copier son lien</button>
+        </div>`;
+      }).join('') || '<div style="font-size:13px;color:var(--text3);margin-top:8px">Aucun paiement pour le moment.</div>'}
+      <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px;display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:13px">Ajouter des séances à la main (espèces, geste commercial)</div>
+        <input id="po-name" placeholder="Prénom et nom">
+        <input id="po-email" type="email" placeholder="Mail">
+        <input id="po-phone" placeholder="Téléphone">
+        <select id="po-formula"><option value="unite">1 séance</option><option value="pack">Pack 4 séances</option></select>
+        <select id="po-kind"><option value="presentiel">Présentiel</option><option value="visio">Visio</option></select>
+        <button class="btn btn-primary btn-sm" onclick="addPrivateOrder()">Ajouter</button>
+      </div>
+    </div>
     <div class="card">
       <b>Lien de la visio</b>
       <div style="font-size:12px;color:var(--text3);margin:4px 0 8px">Un lien Google Meet permanent, envoyé dans la confirmation des cours en visio.</div>
@@ -3826,6 +3846,19 @@ async function cancelPrivate(id) {
   const r = await privateCall({ action: 'admin_cancel', id });
   if (!r.ok) return showToast(r.data.error || 'Erreur', true);
   showToast('Cours annulé, mail envoyé');
+  loadPrivateLessons();
+}
+async function addPrivateOrder() {
+  const v = id => document.getElementById(id).value.trim();
+  if (!v('po-name') || !v('po-email')) return showToast('Nom et mail obligatoires', true);
+  const formula = v('po-formula');
+  const { data, error } = await db.from('private_orders').insert({
+    name: v('po-name'), email: v('po-email').toLowerCase(), phone: v('po-phone'), formula, kind: v('po-kind'),
+    credits: formula === 'pack' ? 4 : 1, source: 'manual', status: 'paid', paid_at: new Date().toISOString(),
+  }).select('token').single();
+  if (error) return showToast(error.message, true);
+  await navigator.clipboard.writeText(PRIVATE_URL + '?seances=' + data.token).catch(() => {});
+  showToast('Séances ajoutées, lien copié ✓ (à envoyer à la personne)');
   loadPrivateLessons();
 }
 async function savePrivateVisio() {
