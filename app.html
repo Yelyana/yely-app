@@ -59,6 +59,8 @@ html, body { height: 100%; background: var(--bg); color: var(--text); font-famil
   flex-direction: column;
 }
 #course-preview-wall.visible { display: flex; }
+#private-wall { display: none; position: fixed; inset: 0; z-index: 200; flex-direction: column; }
+#private-wall.visible { display: flex; }
 .preview-bg {
   position: absolute; inset: 0;
   background: var(--bg2);
@@ -393,6 +395,23 @@ src="https://www.facebook.com/tr?id=1091402319884215&ev=PageView&noscript=1"
       </div>
     </div>
   </nav>
+
+  <!-- COURS PRIVÉ : page de réservation en fond, pop-up de connexion -->
+  <div id="private-wall">
+    <div class="preview-bg" style="padding:0;overflow:hidden">
+      <iframe id="private-wall-frame" title="Réserver un cours privé" style="width:100%;height:100%;border:0;filter:blur(2px);pointer-events:none" tabindex="-1"></iframe>
+    </div>
+    <div class="preview-blur-top"></div>
+    <div class="preview-auth-sheet">
+      <div class="preview-pill"></div>
+      <div class="preview-auth-title">Crée ton compte pour réserver ton cours privé</div>
+      <div class="preview-auth-sub">C'est gratuit et rapide. Ton compte retrouve tes séances et tes crédits de carte.</div>
+      <div class="preview-auth-btns">
+        <button class="btn btn-primary" onclick="privateGoAuth('signup')" style="width:100%">Créer mon compte</button>
+        <button class="btn btn-ghost" onclick="privateGoAuth('login')" style="width:100%">Se connecter</button>
+      </div>
+    </div>
+  </div>
 
   <!-- COURSE PREVIEW WALL (visible sans connexion quand on arrive via un lien de cours) -->
   <div id="course-preview-wall">
@@ -1128,7 +1147,24 @@ function hideCoursePreviewWall() {
   _previewCourseId = null;
 }
 
+let _pendingPrivate = false, _privateWallSkip = false;
+function showPrivateWall() {
+  document.getElementById('private-wall').classList.add('visible');
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-auth').classList.remove('active');
+  document.getElementById('bottom-nav').style.display = 'none';
+  document.getElementById('desktop-sidebar').style.display = 'none';
+  const f = document.getElementById('private-wall-frame');
+  if (!f.src) f.src = 'https://yelyintheair.com/reserver-cours-prive.html?apercu=1';
+}
+function privateGoAuth(tab) {
+  _privateWallSkip = true;
+  document.getElementById('private-wall').classList.remove('visible');
+  showAuth();
+  if (typeof switchAuthTab === 'function') switchAuthTab(tab);
+}
 function showAuth() {
+  if (_pendingPrivate && !_privateWallSkip) { showPrivateWall(); return; }
   // Si on a un cours en preview, montrer le wall plutôt que l'écran vide
   const hash = window.location.hash;
   if (hash.startsWith('#preview=') && !document.getElementById('course-preview-wall').classList.contains('visible')) {
@@ -1142,6 +1178,13 @@ function showAuth() {
 }
 
 function showApp() {
+  if (_pendingPrivate) {
+    _pendingPrivate = false;
+    try { sessionStorage.removeItem('yely_prive'); } catch (e) {}
+    document.getElementById('private-wall').classList.remove('visible');
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    setTimeout(() => openPrivateBooking(), 700);
+  }
   const pendingCourseId = _previewCourseId; // sauver avant que hideCoursePreviewWall l'efface
   document.getElementById('screen-auth').classList.remove('active');
   hideCoursePreviewWall();
@@ -5395,6 +5438,13 @@ async function loadUserProfile(user) {
     _pendingGiftCode = initHash.replace('#carte=', '').split('&')[0].toUpperCase().replace(/[^A-Z0-9]/g, '') || null;
     try { if (_pendingGiftCode) sessionStorage.setItem('yely_gift_code', _pendingGiftCode); } catch (e) {}
   }
+  // Lien « cours privé » du site : page de réservation en fond, connexion en pop-up
+  _pendingPrivate = initHash.startsWith('#prive');
+  try {
+    if (_pendingPrivate) sessionStorage.setItem('yely_prive', '1'); // garde le souhait pendant le retour de Google
+    else if (sessionStorage.getItem('yely_prive') === '1' && (location.search.includes('code=') || initHash.includes('access_token'))) _pendingPrivate = true;
+    else sessionStorage.removeItem('yely_prive');
+  } catch (e) {}
   if (initHash.startsWith('#preview=')) {
     _previewCourseId = initHash.replace('#preview=', '').split('&')[0] || null;
   }
