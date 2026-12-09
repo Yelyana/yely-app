@@ -1371,6 +1371,54 @@ window.addEventListener('message', async e => {
   const { data: { session } } = await db.auth.getSession();
   if (session) e.source.postMessage({ type: 'yely-token', token: session.access_token }, 'https://yelyintheair.com');
 });
+// « Voir les cartes » depuis la page de réservation privée
+window.addEventListener('message', e => {
+  const frame = document.getElementById('private-frame');
+  if (e.origin !== 'https://yelyintheair.com' || e.data?.type !== 'yely-open' || e.data.screen !== 'boutique' || !frame || e.source !== frame.contentWindow) return;
+  closePrivateBooking();
+  navigate('boutique');
+});
+// Achat d'une carte (10, 20 ou 40 cours) depuis la réservation privée : paiement direct, retour sur la réservation
+window.addEventListener('message', e => {
+  const frame = document.getElementById('private-frame');
+  if (e.origin !== 'https://yelyintheair.com' || e.data?.type !== 'yely-buy' || !frame || e.source !== frame.contentWindow) return;
+  const id = Number(e.data.product_id);
+  if (![3, 15, 23].includes(id)) return;
+  openCardPopup(id);
+});
+// Pop-up de confirmation (et CGV si pas encore acceptées) par-dessus la réservation : l'élève ne quitte pas son achat
+const PRIVATE_CARDS = { 3: ['Carte 10 cours', 260], 15: ['Carte 20 cours', 480], 23: ['Carte 40 cours', 880] };
+function openCardPopup(id) {
+  const [name, price] = PRIVATE_CARDS[id];
+  const needCgv = !currentProfile?.cgv_accepted_at;
+  let box = document.getElementById('card-popup');
+  if (!box) { box = document.createElement('div'); box.id = 'card-popup'; document.body.appendChild(box); }
+  box.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(61,21,84,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+  box.innerHTML = `<div style="background:var(--bg);border-radius:20px;padding:22px;max-width:380px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.35)">
+    <div style="font-size:17px;font-weight:700;color:var(--violet);margin-bottom:6px">${esc(name)}</div>
+    <div style="font-size:22px;color:var(--violet-light);font-weight:600;margin-bottom:10px">${price} €</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:14px">Tes crédits sont ajoutés à ton compte dès le paiement. Tu reviens ensuite sur ta réservation de cours privé.</div>
+    <div style="margin-bottom:16px;padding:12px;background:rgba(0,0,0,.04);border-radius:10px;font-size:12px;color:var(--text3);line-height:1.6">
+      ${needCgv ? `<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:12px">
+        <input type="checkbox" id="card-cgv" style="width:16px;height:16px;margin-top:1px;flex-shrink:0;accent-color:var(--violet)">
+        <span>J'ai lu et j'accepte les <a href="https://yelyintheair.com/cgv" target="_blank" style="color:var(--violet-light)">Conditions Générales de Vente</a> de Yely in the Air.</span>
+      </label>` : `En procédant au paiement, j'accepte les <a href="https://yelyintheair.com/cgv" target="_blank" style="color:var(--violet-light)">CGV</a>.`}
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" style="flex:1" id="card-pay">Payer en sécurité →</button>
+      <button class="btn btn-ghost" style="width:auto" onclick="document.getElementById('card-popup').remove()">Annuler</button>
+    </div>
+  </div>`;
+  document.getElementById('card-pay').onclick = async () => {
+    if (needCgv) {
+      if (!document.getElementById('card-cgv').checked) return showToast('Tu dois accepter les CGV pour continuer', true);
+      await db.from('profiles').update({ cgv_accepted_at: new Date().toISOString() }).eq('id', currentUser.id);
+      if (currentProfile) currentProfile.cgv_accepted_at = new Date().toISOString();
+    }
+    document.getElementById('card-pay').disabled = true;
+    redirectToStripe(id, false, false, false, false, false, null, 'prive');
+  };
+}
 async function openPrivateBooking(query = '') {
   // Bouton général : s'il reste des séances payées, on ouvre directement la réservation sans paiement
   if (!query) {
@@ -3085,13 +3133,14 @@ async function handlePayWithCGV(productId, engagement, applyReferral, installmen
   redirectToStripe(productId, engagement, applyReferral, installments || false, applyStudentDiscount, applyDiscovery, childId);
 }
 
-async function redirectToStripe(productId, engagement, applyReferralDiscount = false, installments = false, applyStudentDiscount = false, applyDiscoveryDiscount = false, childId = null) {
+async function redirectToStripe(productId, engagement, applyReferralDiscount = false, installments = false, applyStudentDiscount = false, applyDiscoveryDiscount = false, childId = null, returnTo = null) {
   showToast('Redirection vers le paiement…');
   try {
     const session = await getFreshSession();
     if (!session) return showToast('Session expirée, reconnecte-toi 🔄', true);
     const body = { product_id: productId, engagement, apply_referral_discount: false, installments, apply_student_discount: applyStudentDiscount, apply_discovery_discount: applyDiscoveryDiscount };
     if (childId) body.child_id = childId;
+    if (returnTo) body.return_to = returnTo;
     const res = await fetch('https://xayixasuyuranscustyw.supabase.co/functions/v1/create-checkout-session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
