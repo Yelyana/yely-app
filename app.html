@@ -1321,6 +1321,13 @@ async function loadPrivateCard() {
     box.style.display = 'block';
   } catch (e) { console.warn('cours privés', e); }
 }
+// La page de réservation privée (dans le cadre ci-dessous) demande la connexion pour proposer le paiement par crédits
+window.addEventListener('message', async e => {
+  const frame = document.getElementById('private-frame');
+  if (e.origin !== 'https://yelyintheair.com' || e.data?.type !== 'yely-ready' || !frame || e.source !== frame.contentWindow) return;
+  const { data: { session } } = await db.auth.getSession();
+  if (session) e.source.postMessage({ type: 'yely-token', token: session.access_token }, 'https://yelyintheair.com');
+});
 async function openPrivateBooking(query = '') {
   // Bouton général : s'il reste des séances payées, on ouvre directement la réservation sans paiement
   if (!query) {
