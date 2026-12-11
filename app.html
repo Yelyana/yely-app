@@ -1444,6 +1444,7 @@ function closePrivateBooking() {
 
 const STUDIO_NEWS = [
   { until: '2026-12-19', rsvp: 'noel-2026', emoji: '🎄', tag: 'Samedi 19 décembre', title: 'L’après-midi de Noël du studio', text: 'De 13h à 17h30 : goûter, brocante et entraînement libre. Invite tes proches et montre-leur ce que tu sais faire ! Mini-essais gratuits de la barre (30 min) à 14h30 et 15h30, dès 12 ans, 14 places par créneau : écris-nous pour réserver. Envie de ramener des affaires dont tu ne te sers plus pour la brocante vide-grenier ? Écris-nous.', cta: 'Écrire au studio', url: 'mailto:hello@yelyintheair.com?subject=No%C3%ABl%20du%2019%20d%C3%A9cembre' },
+  { emoji: '✨', tag: 'Cours privés', title: 'Un cours rien que pour toi', text: 'Pole dance, cerceau ou souplesse : 1h15 pour débloquer une figure ou gagner en amplitude. Seul·e (60 €, ou 2 crédits de ta carte) ou en duo (95 € à deux).', cta: 'Réserver un cours privé', go: 'prive' },
   { emoji: '🎉', tag: 'Privatisation', title: 'EVJF et anniversaires au studio', text: 'Privatise la salle pour fêter ça entre proches : un moment pole dance, débutant·es bienvenu·es. À partir de 180 €.', cta: 'Demander des infos', url: 'mailto:hello@yelyintheair.com?subject=EVJF%20ou%20anniversaire%20au%20studio' },
   { emoji: '🌙', tag: 'Partenaire', title: 'EMA Méditation : -37 %', text: 'Sur l’abonnement annuel de l’application de méditation, avec 7 jours d’essai offerts. Lien de parrainage d’Ana, sans effet sur ton prix.', cta: 'Profiter de l’offre', url: 'https://emameditation.com/ana-da-silva' },
   { emoji: '🌿', tag: 'Bien-être', title: 'Les soins avec Aude', text: 'Prends un moment pour toi au studio.', cta: 'Découvrir les soins', go: 'studio-plus' },
@@ -1464,7 +1465,7 @@ function renderStudioNews() {
       <div class="serif" style="font-size:20px;line-height:1.25">${n.title}</div>
       <div style="font-size:12px;line-height:1.55;opacity:.9;flex:1">${n.text}</div>
       ${n.rsvp ? `<div id="rsvp-box" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"></div>` : ''}
-      ${n.url ? `<a href="${n.url}" target="_blank" rel="noopener" style="${n.rsvp ? btn.replace('background:#fff;color:#3D1554', 'background:transparent;color:#fff;padding-left:0') : btn}">${n.cta} →</a>` : `<button onclick="navigate('${n.go}')" style="${btn}">${n.cta} →</button>`}
+      ${n.url ? `<a href="${n.url}" target="_blank" rel="noopener" style="${n.rsvp ? btn.replace('background:#fff;color:#3D1554', 'background:transparent;color:#fff;padding-left:0') : btn}">${n.cta} →</a>` : `<button onclick="${n.go === 'prive' ? 'openPrivateBooking()' : `navigate('${n.go}')`}" style="${btn}">${n.cta} →</button>`}
     </div>`).join('')}</div>
     ${items.length > 1 ? `<div id="news-dots" style="display:flex;justify-content:center;gap:6px;margin-top:8px">${items.map((_, i) => `<span style="width:7px;height:7px;border-radius:50%;background:var(--violet);opacity:${i ? .25 : 1}"></span>`).join('')}</div>` : ''}`;
   const track = document.getElementById('news-track');
@@ -2126,6 +2127,7 @@ async function loadCoursesForDay(date) {
         <span style="font-size:11px;padding:3px 8px;border-radius:20px;font-weight:600;${badgeStyle}">${badgeLabel}</span>
       </div>
       <div style="font-size:11px;color:var(--text3);margin-top:4px">${subText}</div>
+      ${wasEnrolled && !cancelPast ? priveSuggestion(ci.courses?.custom_name || ci.courses?.disciplines?.name || ci.custom_name || ci.discipline_name) : ''}
     </div>`,
       };
     }),
@@ -2200,6 +2202,12 @@ function levelBadge(ci) {
   else if (l.includes('tous') && (ci.custom_name || '').trim().toLowerCase() === 'pole dance') label = 'Tous niveaux · sauf initiation';
   return `<div><span class="lvl-badge ${cls}">${esc(label)}</span></div>`;
 }
+// Cours complet ou annulé en pole, cerceau ou souplesse : on propose le cours privé
+function priveSuggestion(name) {
+  if (!/pole|cerceau|souplesse/i.test(name || '') || /kids|enfant/i.test(name)) return '';
+  return '<button type="button" onclick="event.stopPropagation();openPrivateBooking()" style="margin-top:8px;background:none;border:none;padding:0;color:var(--violet);font-family:inherit;font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer">✨ Prends-le en cours privé →</button>';
+}
+
 function renderCourseCard(ci, myStatus, myWaitlist, waitlistPos) {
   // Créneau practice libre — carte spéciale sans réservation
   const isPracticeCard = ci.is_practice === true;
@@ -2300,6 +2308,7 @@ function renderCourseCard(ci, myStatus, myWaitlist, waitlistPos) {
             ${isBooked ? '<span style="color:#fff;font-weight:600">✓ Réservé</span>' : ''}
             ${isWaiting ? `<span>⏳ Attente${waitlistPos ? ' #'+waitlistPos : ''}</span>` : ''}
           </div>` : ''}
+          ${isFull && !isBooked && !ci._isPast ? priveSuggestion(disciplineName) : ''}
         </div>
         <div class="cours-card-right">
           ${spotsText ? `<div class="spots-pill ${spotsClass2}">${spotsText}</div>` : ''}

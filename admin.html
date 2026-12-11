@@ -3828,7 +3828,7 @@ async function loadPrivateLessons() {
       ${(orders || []).map(o => {
         const used = (o.private_bookings || []).filter(b => b.status === 'confirmed' || b.late_cancel).length;
         return `<div style="padding:10px 0;border-top:1px solid var(--border);margin-top:8px;font-size:13px">
-          <b>${esc(o.name)}</b> · ${o.formula === 'pack' ? 'Pack' : o.formula === 'decouverte' ? 'Découverte' : 'Unité'} ${o.kind === 'visio' ? 'visio' : 'présentiel'} · ${o.source === 'manual' ? 'ajouté à la main' : (o.price_cents / 100) + ' € en ligne'} · reste ${Math.max(0, o.credits - used)}/${o.credits}
+          <b>${esc(o.name)}</b> · ${o.formula === 'pack' ? 'Pack' : o.formula === 'decouverte' ? 'Découverte' : o.formula === 'duo' ? 'Duo' : 'Unité'} ${o.kind === 'visio' ? 'visio' : 'présentiel'} · ${o.source === 'manual' ? 'ajouté à la main' : (o.price_cents / 100) + ' € en ligne'} · reste ${Math.max(0, o.credits - used)}/${o.credits}
           ${o.to_pay ? `<span style="color:#e8a24a;font-weight:700"> · À régler${o.price_cents ? ' ' + (o.price_cents / 100) + ' €' : ''}</span> <button class="btn btn-primary btn-sm" onclick="markPrivatePaid(${Number(o.id)})">Réglé</button>` : ''}
           <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText(PRIVATE_URL + '?seances=${esc(o.token)}').then(()=>showToast('Lien copié ✓'))">Copier son lien</button>
         </div>`;
