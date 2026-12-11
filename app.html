@@ -4193,6 +4193,7 @@ async function loadBoutique() {
           <div style="font-size:15px;font-weight:500">${esc(p.name)}</div>
           <div style="font-size:12px;color:var(--text3);margin-top:3px">${esc(p.description || '')}${p.sessions_count && !isUnite ? ' · ' + p.sessions_count + ' cours' : ''}</div>
           ${pricePerCourse ? `<div style="font-size:11px;color:var(--text3);margin-top:2px">soit ${pricePerCourse}€/cours</div>` : ''}
+          ${PRIVATE_CARDS[p.id] ? '<div style="font-size:11px;color:var(--violet);font-weight:600;margin-top:3px">✨ 2 crédits = 1 cours privé avec Ana (solo)</div>' : ''}
           ${discountBadge}
         </div>
         <div style="text-align:right;flex-shrink:0">
