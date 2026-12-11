@@ -589,6 +589,17 @@ function rentalsSectionHtml(rentals, unpaid, requests) {
 }
 
 // ── DASHBOARD ─────────────────────────────────────────────
+// Liste des personnes inscrites à l'après-midi de Noël
+async function loadNoelRsvps() {
+  const { data } = await db.from('event_rsvps').select('created_at, profiles(full_name, email)').eq('event_key', 'noel-2026').order('created_at');
+  const box = document.getElementById('noel-rsvp-section');
+  if (!box || !data || localDateStr(new Date()) > '2026-12-19') return;
+  box.innerHTML = `<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:20px">
+    <div style="font-size:13px;font-weight:700;margin-bottom:${data.length ? 8 : 0}px">🎄 Après-midi de Noël : ${data.length} inscription${data.length > 1 ? 's' : ''}</div>
+    ${data.map(r => `<div style="font-size:13px;padding:3px 0">${esc(r.profiles?.full_name || '—')} <span style="color:var(--text3);font-size:11px">${esc(r.profiles?.email || '')}</span></div>`).join('')}
+  </div>`;
+}
+
 async function loadDashboard() {
   document.getElementById('main-content').innerHTML = '<div class="loading"><div class="spinner"></div>Chargement…</div>';
   const today = localDateStr(new Date());
@@ -697,6 +708,7 @@ async function loadDashboard() {
       <div style="font-size:13px">Anniversaire${birthdays.length>1?'s':''} cette semaine : <strong>${birthdays.map(s=>esc(s.full_name)).join(', ')}</strong></div>
     </div>` : ''}
 
+    <div id="noel-rsvp-section"></div>
     <div id="offered-approvals-section"></div>
 
     <div class="grid-3" style="margin-bottom:12px">
@@ -811,6 +823,7 @@ async function loadDashboard() {
       </div>
     </div>
   `;
+  loadNoelRsvps();
 
   // Les demandes "Accès offert" se valident maintenant dans le détail de chaque cours (viewInstance)
 }

@@ -1443,7 +1443,7 @@ function closePrivateBooking() {
 }
 
 const STUDIO_NEWS = [
-  { until: '2026-12-19', emoji: '🎄', tag: 'Samedi 19 décembre', title: 'L’après-midi de Noël du studio', text: 'De 14h à 17h30 : goûter, brocante et entraînement libre. Invite tes proches et montre-leur ce que tu sais faire ! Envie de ramener des affaires dont tu ne te sers plus pour la brocante vide-grenier ? Écris-nous.', cta: 'Écrire au studio', url: 'mailto:hello@yelyintheair.com?subject=No%C3%ABl%20du%2019%20d%C3%A9cembre' },
+  { until: '2026-12-19', rsvp: 'noel-2026', emoji: '🎄', tag: 'Samedi 19 décembre', title: 'L’après-midi de Noël du studio', text: 'De 13h à 17h30 : goûter, brocante et entraînement libre. Invite tes proches et montre-leur ce que tu sais faire ! Envie de ramener des affaires dont tu ne te sers plus pour la brocante vide-grenier ? Écris-nous.', cta: 'Écrire au studio', url: 'mailto:hello@yelyintheair.com?subject=No%C3%ABl%20du%2019%20d%C3%A9cembre' },
   { emoji: '🎉', tag: 'Privatisation', title: 'EVJF et anniversaires au studio', text: 'Privatise la salle pour fêter ça entre proches : un moment pole dance, débutant·es bienvenu·es. À partir de 180 €.', cta: 'Demander des infos', url: 'mailto:hello@yelyintheair.com?subject=EVJF%20ou%20anniversaire%20au%20studio' },
   { emoji: '🌙', tag: 'Partenaire', title: 'EMA Méditation : -37 %', text: 'Sur l’abonnement annuel de l’application de méditation, avec 7 jours d’essai offerts. Lien de parrainage d’Ana, sans effet sur ton prix.', cta: 'Profiter de l’offre', url: 'https://emameditation.com/ana-da-silva' },
   { emoji: '🌿', tag: 'Bien-être', title: 'Les soins avec Aude', text: 'Prends un moment pour toi au studio.', cta: 'Découvrir les soins', go: 'studio-plus' },
@@ -1463,7 +1463,8 @@ function renderStudioNews() {
       <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;opacity:.8">${n.emoji} ${n.tag}</div>
       <div class="serif" style="font-size:20px;line-height:1.25">${n.title}</div>
       <div style="font-size:12px;line-height:1.55;opacity:.9;flex:1">${n.text}</div>
-      ${n.url ? `<a href="${n.url}" target="_blank" rel="noopener" style="${btn}">${n.cta} →</a>` : `<button onclick="navigate('${n.go}')" style="${btn}">${n.cta} →</button>`}
+      ${n.rsvp ? `<div id="rsvp-box" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"></div>` : ''}
+      ${n.url ? `<a href="${n.url}" target="_blank" rel="noopener" style="${n.rsvp ? btn.replace('background:#fff;color:#3D1554', 'background:transparent;color:#fff;padding-left:0') : btn}">${n.cta} →</a>` : `<button onclick="navigate('${n.go}')" style="${btn}">${n.cta} →</button>`}
     </div>`).join('')}</div>
     ${items.length > 1 ? `<div id="news-dots" style="display:flex;justify-content:center;gap:6px;margin-top:8px">${items.map((_, i) => `<span style="width:7px;height:7px;border-radius:50%;background:var(--violet);opacity:${i ? .25 : 1}"></span>`).join('')}</div>` : ''}`;
   const track = document.getElementById('news-track');
@@ -1477,9 +1478,46 @@ function renderStudioNews() {
   }, 6000);
 }
 
+// « Je m'inscris » à l'après-midi de Noël + ajout à l'agenda du téléphone
+const NOEL = { key: 'noel-2026', title: 'L’après-midi de Noël · Yely in the Air', start: '20261219T130000', end: '20261219T173000', where: '19 rue Condorcet, 2e étage, Chennevières-sur-Marne' };
+async function loadRsvp() {
+  const box = document.getElementById('rsvp-box');
+  if (!box || !currentUser) return;
+  const { data, error } = await db.from('event_rsvps').select('event_key').eq('event_key', NOEL.key).eq('user_id', currentUser.id).maybeSingle();
+  if (error) return;
+  const white = 'background:#fff;color:#3D1554;border:none;border-radius:50px;padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit';
+  const line = 'background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:50px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:inherit';
+  box.innerHTML = data
+    ? `<span style="font-size:13px;font-weight:700;width:100%">✓ Ta présence est notée</span>
+       <button style="${white}" onclick="addNoelCalendar()">📅 Ajouter à mon agenda</button>
+       <button style="${line}" onclick="setRsvp(false)">Je ne viens plus</button>`
+    : `<button style="${white}" onclick="setRsvp(true)">Je m’inscris 🎄</button>`;
+}
+async function setRsvp(coming) {
+  const q = db.from('event_rsvps');
+  const { error } = coming ? await q.insert({ event_key: NOEL.key, user_id: currentUser.id }) : await q.delete().eq('event_key', NOEL.key).eq('user_id', currentUser.id);
+  if (error && error.code !== '23505') return showToast('Ça n’a pas marché, réessaie dans un instant', true);
+  showToast(coming ? 'Présence notée, à samedi 19 ! 🎄' : 'C’est noté, tu n’es plus sur la liste');
+  loadRsvp();
+}
+function addNoelCalendar() {
+  // iPhone / Mac : fichier .ics ; sinon Google Agenda
+  if (!/iPhone|iPad|Macintosh/.test(navigator.userAgent)) {
+    window.open('https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: NOEL.title, dates: `${NOEL.start}/${NOEL.end}`, ctz: 'Europe/Paris', location: NOEL.where }), '_blank');
+    return;
+  }
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Yely in the Air//FR', 'BEGIN:VEVENT', 'UID:noel-2026@yelyintheair.com', 'DTSTAMP:20261201T000000Z',
+    'DTSTART:20261219T120000Z', 'DTEND:20261219T163000Z', 'SUMMARY:' + NOEL.title, 'LOCATION:' + NOEL.where.replace(/,/g, '\\,'), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  a.download = 'noel-yely.ics';
+  a.click();
+}
+
 async function loadHome() {
   renderStudioNews();
   if (!currentProfile) { showToast('Chargement du profil…'); return; }
+  loadRsvp();
   updateNotifBadge();
   const hour = new Date().getHours();
   document.getElementById('home-greeting').textContent = hour < 12 ? 'Bonjour,' : hour < 18 ? 'Bon après-midi,' : 'Bonsoir,';
