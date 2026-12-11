@@ -376,10 +376,6 @@ src="https://www.facebook.com/tr?id=1091402319884215&ev=PageView&noscript=1"
       <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
       <span>Les Plus du Studio</span>
     </button>
-    <button class="desk-nav-item" onclick="navigate('practice')" id="desk-nav-practice" style="display:none">
-      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9"/></svg>
-      Practice Libre
-    </button>
     <div style="flex:1"></div>
     <div style="border-top:1px solid var(--border);padding-top:16px;margin-top:8px">
       <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;transition:background 0.15s" onclick="navigate('notifications')" onmouseover="this.style.background='rgba(240,234,224,0.08)'" onmouseout="this.style.background='transparent'">
@@ -1664,38 +1660,6 @@ async function loadHome() {
         renderQuickFeelings(bkId, recentCIRows[0].id);
       }
     }
-  }
-
-  loadPracticeHomeWidget();
-}
-
-async function loadPracticeHomeWidget() {
-  const deskBtn = document.getElementById('desk-nav-practice');
-
-  const now = new Date();
-  const todayStr = localDateStr(now);
-  const nowMin = now.getHours() * 60 + now.getMinutes();
-
-  const { data: instances } = await db
-    .from('course_instances')
-    .select('id, start_time, courses(duration_minutes, is_practice, start_time)')
-    .eq('date', todayStr)
-    .eq('status', 'active');
-
-  const active = (instances || []).find(inst => {
-    if (!inst.courses?.is_practice) return false;
-    const tStr = inst.start_time || inst.courses.start_time;
-    if (!tStr) return false;
-    const [h, m] = tStr.split(':').map(Number);
-    const startMin = h * 60 + m;
-    const endMin = startMin + (inst.courses.duration_minutes || 0);
-    return nowMin >= startMin && nowMin < endMin;
-  });
-
-  if (active) {
-    if (deskBtn) deskBtn.style.display = '';
-  } else {
-    if (deskBtn) deskBtn.style.display = 'none';
   }
 }
 
