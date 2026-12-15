@@ -1439,11 +1439,11 @@ function closePrivateBooking() {
 }
 
 const STUDIO_NEWS = [
-  { until: '2026-12-19', rsvp: 'noel-2026', emoji: '🎄', tag: 'Samedi 19 décembre', title: 'L’après-midi de Noël du studio', text: 'De 13h à 17h30 : goûter, brocante et entraînement libre. Invite tes proches et montre-leur ce que tu sais faire ! Mini-essais gratuits de la barre (30 min) à 14h30 et 15h30, dès 12 ans, 14 places par créneau : écris-nous pour réserver. Envie de ramener des affaires dont tu ne te sers plus pour la brocante vide-grenier ? Écris-nous.', cta: 'Écrire au studio', url: 'mailto:hello@yelyintheair.com?subject=No%C3%ABl%20du%2019%20d%C3%A9cembre' },
-  { emoji: '✨', tag: 'Cours privés', title: 'Un cours rien que pour toi', text: 'Pole dance, cerceau ou souplesse : 1h15 pour débloquer une figure ou gagner en amplitude. Seul·e (60 €, ou 2 crédits de ta carte) ou en duo (95 € à deux).', cta: 'Réserver un cours privé', go: 'prive' },
-  { emoji: '🎉', tag: 'Privatisation', title: 'EVJF et anniversaires au studio', text: 'Privatise la salle pour fêter ça entre proches : un moment pole dance, débutant·es bienvenu·es. À partir de 180 €.', cta: 'Demander des infos', url: 'mailto:hello@yelyintheair.com?subject=EVJF%20ou%20anniversaire%20au%20studio' },
-  { emoji: '🌙', tag: 'Partenaire', title: 'EMA Méditation : -37 %', text: 'Sur l’abonnement annuel de l’application de méditation, avec 7 jours d’essai offerts. Lien de parrainage d’Ana, sans effet sur ton prix.', cta: 'Profiter de l’offre', url: 'https://emameditation.com/ana-da-silva' },
-  { emoji: '🌿', tag: 'Bien-être', title: 'Les soins avec Aude', text: 'Prends un moment pour toi au studio.', cta: 'Découvrir les soins', go: 'studio-plus' },
+  { until: '2026-12-19', rsvp: 'noel-2026', img: 'news-noel', emoji: '🎄', tag: 'Samedi 19 décembre', title: 'L’après-midi de Noël du studio', text: 'De 13h à 17h30 : goûter, brocante et entraînement libre. Invite tes proches et montre-leur ce que tu sais faire ! Mini-essais gratuits de la barre (30 min) à 14h30 et 15h30, dès 12 ans, 14 places par créneau : écris-nous pour réserver. Envie de ramener des affaires dont tu ne te sers plus pour la brocante vide-grenier ? Écris-nous.', cta: 'Écrire au studio', url: 'mailto:hello@yelyintheair.com?subject=No%C3%ABl%20du%2019%20d%C3%A9cembre' },
+  { emoji: '✨', tag: 'Cours privés', img: 'news-prive', title: 'Un cours rien que pour toi', text: 'Pole dance, cerceau ou souplesse : 1h15 pour débloquer une figure ou gagner en amplitude. Seul·e (60 €, ou 2 crédits de ta carte) ou en duo (95 € à deux).', cta: 'Réserver un cours privé', go: 'prive' },
+  { emoji: '🎉', tag: 'Privatisation', img: 'news-privatisation', title: 'EVJF et anniversaires au studio', text: 'Privatise la salle pour fêter ça entre proches : un moment pole dance, débutant·es bienvenu·es. À partir de 180 €.', cta: 'Demander des infos', url: 'mailto:hello@yelyintheair.com?subject=EVJF%20ou%20anniversaire%20au%20studio' },
+  { emoji: '🌙', tag: 'Partenaire', img: 'news-ema', title: 'EMA Méditation : -37 %', text: 'Sur l’abonnement annuel de l’application de méditation, avec 7 jours d’essai offerts. Lien de parrainage d’Ana, sans effet sur ton prix.', cta: 'Profiter de l’offre', url: 'https://emameditation.com/ana-da-silva' },
+  { emoji: '🌿', tag: 'Bien-être', img: 'news-soins', title: 'Les soins avec Aude', text: 'Prends un moment pour toi au studio.', cta: 'Découvrir les soins', go: 'studio-plus' },
 ];
 let _newsTimer = null;
 function renderStudioNews() {
@@ -1456,7 +1456,7 @@ function renderStudioNews() {
   const btn = 'display:inline-block;background:#fff;color:#3D1554;border:none;border-radius:50px;padding:8px 16px;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit';
   el.style.display = 'block';
   el.innerHTML = `<div id="news-track" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none">${items.map(n => `
-    <div style="flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start;background:linear-gradient(135deg,#3D1554,#7B4FA6);color:#fff;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:6px">
+    <div style="flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start;background:${n.img ? `linear-gradient(100deg,rgba(40,10,60,.82) 0%,rgba(50,15,72,.55) 55%,rgba(61,21,84,.22) 100%),url(assets/${n.img}.webp) center/cover` : 'linear-gradient(135deg,#3D1554,#7B4FA6)'};color:#fff;${n.img ? 'text-shadow:0 1px 6px rgba(20,5,35,.6);' : ''}border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:6px">
       <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;opacity:.8">${n.emoji} ${n.tag}</div>
       <div class="serif" style="font-size:20px;line-height:1.25">${n.title}</div>
       <div style="font-size:12px;line-height:1.55;opacity:.9;flex:1">${n.text}</div>
