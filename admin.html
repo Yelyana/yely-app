@@ -1852,9 +1852,11 @@ async function saveCourse(id) {
 
 async function deleteCourse(id) {
   if (!confirm('Supprimer ce cours et toutes ses séances futures ? Les élèves inscrites seront remboursées.')) return;
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) return showToast('Session expirée, reconnecte-toi', true);
   const res = await fetch('https://xayixasuyuranscustyw.supabase.co/functions/v1/delete-course', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY },
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
     body: JSON.stringify({ course_id: id }),
   });
   const json = await res.json();
