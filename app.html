@@ -977,7 +977,7 @@ async function signup() {
 async function forgotPassword() {
   const email = document.getElementById('login-email').value.trim();
   if (!email) return showToast('Entre ton email d\'abord', true);
-  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: 'https://app.yelyintheair.com' });
+  const { error } = await db.functions.invoke('send-password-reset', { body: { email } });
   if (error) return showToast(error.message || 'Erreur de connexion', true);
   showToast('Email de réinitialisation envoyé !');
 }
@@ -1012,7 +1012,7 @@ function showExpiredLinkHelp() {
 async function resendRecoveryLink() {
   const email = document.getElementById('relink-email').value.trim();
   if (!email) return showToast('Entre ton email d\'abord', true);
-  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: 'https://app.yelyintheair.com' });
+  const { error } = await db.functions.invoke('send-password-reset', { body: { email } });
   if (error) return showToast(error.message || 'Erreur', true);
   closeModal(); showToast('Nouveau lien envoyé, ouvre-le tout de suite !');
 }
