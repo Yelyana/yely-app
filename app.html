@@ -982,6 +982,22 @@ async function forgotPassword() {
   showToast('Email de réinitialisation envoyé !');
 }
 
+function showRecoveryButton(tok) {
+  window._recTok = tok;
+  document.getElementById('booking-modal').classList.add('open');
+  document.getElementById('modal-content').innerHTML = `
+    <h3 class="serif" style="font-size:22px;margin-bottom:12px">Nouveau mot de passe</h3>
+    <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:14px">Appuie sur le bouton pour choisir ton nouveau mot de passe.</p>
+    <button class="btn btn-primary" onclick="confirmRecovery()">Choisir mon mot de passe</button>
+  `;
+}
+
+async function confirmRecovery() {
+  const { error } = await db.auth.verifyOtp({ token_hash: window._recTok, type: 'recovery' });
+  if (error) { closeModal(); showExpiredLinkHelp(); return; }
+  changePassword();
+}
+
 function showExpiredLinkHelp() {
   document.getElementById('booking-modal').classList.add('open');
   document.getElementById('modal-content').innerHTML = `
@@ -5534,6 +5550,9 @@ async function loadUserProfile(user) {
     _previewCourseId = initHash.replace('#preview=', '').split('&')[0] || null;
   }
   // Lien de mail expiré ou déjà utilisé (souvent ouvert d'avance par la messagerie) : on l'explique au lieu d'afficher la connexion en silence
+  // Nouveau lien « mot de passe oublié » : un bouton à cliquer (les messageries qui scannent les liens ne cliquent pas)
+  const _recTok = new URLSearchParams(location.search).get('recovery_token');
+  if (_recTok) { try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(() => showRecoveryButton(_recTok), 600); }
   const _linkErr = /error_code=(otp_expired|access_denied)|error=access_denied/.test(initHash + location.search);
   if (_linkErr) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   const session = (await db.auth.getSession())?.data?.session;
