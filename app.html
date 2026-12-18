@@ -982,6 +982,25 @@ async function forgotPassword() {
   showToast('Email de réinitialisation envoyé !');
 }
 
+function showExpiredLinkHelp() {
+  document.getElementById('booking-modal').classList.add('open');
+  document.getElementById('modal-content').innerHTML = `
+    <h3 class="serif" style="font-size:22px;margin-bottom:12px">Ce lien n'est plus valable</h3>
+    <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:14px">Il a déjà été utilisé ou a expiré (certaines messageries l'ouvrent automatiquement avant toi). Pas de souci : on t'en envoie un nouveau, ouvre-le tout de suite.</p>
+    <div class="form-group"><label>Email</label><input type="email" id="relink-email" placeholder="ton@email.com" autocomplete="email" value="${(typeof _loginEmail !== 'undefined' && _loginEmail) || ''}"></div>
+    <button class="btn btn-primary" onclick="resendRecoveryLink()">Recevoir un nouveau lien</button>
+    <button class="btn btn-ghost" style="margin-top:8px" onclick="closeModal()">Fermer</button>
+  `;
+}
+
+async function resendRecoveryLink() {
+  const email = document.getElementById('relink-email').value.trim();
+  if (!email) return showToast('Entre ton email d\'abord', true);
+  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: 'https://app.yelyintheair.com' });
+  if (error) return showToast(error.message || 'Erreur', true);
+  closeModal(); showToast('Nouveau lien envoyé, ouvre-le tout de suite !');
+}
+
 async function requestAccountDeletion() {
   document.getElementById('booking-modal').classList.add('open');
   document.getElementById('modal-content').innerHTML = `
@@ -5514,12 +5533,16 @@ async function loadUserProfile(user) {
   if (initHash.startsWith('#preview=')) {
     _previewCourseId = initHash.replace('#preview=', '').split('&')[0] || null;
   }
+  // Lien de mail expiré ou déjà utilisé (souvent ouvert d'avance par la messagerie) : on l'explique au lieu d'afficher la connexion en silence
+  const _linkErr = /error_code=(otp_expired|access_denied)|error=access_denied/.test(initHash + location.search);
+  if (_linkErr) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   const session = (await db.auth.getSession())?.data?.session;
   if (session?.user) {
     await loadUserProfile(session.user);
     showApp();
   } else {
     showAuth();
+    if (_linkErr) setTimeout(showExpiredLinkHelp, 400);
   }
 })();
 
