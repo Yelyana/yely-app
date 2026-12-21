@@ -3646,6 +3646,18 @@ async function loadMerch() {
     if (!products[pname]) products[pname] = [];
     products[pname].push(v);
   });
+  const toteStockHtml = (pvariants) => `
+    <div style="display:flex;flex-direction:column;gap:4px">
+      ${pvariants.slice().sort((x,y)=>(y.stock>0)-(x.stock>0)||x.id-y.id).map(v => `
+        <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card)">
+          <div style="flex:1;font-size:13px;font-weight:600">${esc(v.size||'')}</div>
+          <div style="font-size:11px;color:var(--text3)">${v.stock>0?'floqué':'sur commande'}</div>
+          <button onclick="bumpToteStock(${v.id},-1)" ${v.stock<=0?'disabled':''} style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--card);font-size:16px;cursor:pointer;color:var(--text)">−</button>
+          <div style="min-width:18px;text-align:center;font-size:14px;font-weight:700;color:${v.stock<=0?'#e87a7a':'var(--violet-light)'}">${v.stock}</div>
+          <button onclick="bumpToteStock(${v.id},1)" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--card);font-size:16px;cursor:pointer;color:var(--text)">+</button>
+        </div>`).join('')}
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">Quand tu floques un sac, clique + sur sa phrase.</div>
+    </div>`;
   const stockHtml = Object.entries(products).map(([pname, pvariants]) => `
     <div style="margin-bottom:20px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
@@ -3655,7 +3667,7 @@ async function loadMerch() {
           🔲 QR Code
         </button>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
+      ${pname === 'Tote bag Yely' && pvariants.length > 1 ? toteStockHtml(pvariants) : `<div style="display:flex;gap:6px;flex-wrap:wrap">
         ${pvariants.map(v => `
           <button onclick="editMerchStock(${v.id},'${esc(v.color||'')}','${esc(v.size||'')}',${v.stock})"
             style="padding:5px 10px;border-radius:8px;border:1px solid var(--border);font-size:12px;text-align:center;min-width:60px;cursor:pointer;background:var(--card);transition:all 0.15s"
@@ -3664,7 +3676,7 @@ async function loadMerch() {
             <div style="font-size:10px;color:var(--text3)">${v.color||''}</div>
             <div style="font-size:13px;font-weight:700;color:${v.stock<=0?'#e87a7a':v.stock===1?'#f5c842':'var(--violet-light)'}">${v.stock}</div>
           </button>`).join('')}
-      </div>
+      </div>`}
     </div>`).join('');
 
   main.innerHTML = `
@@ -3685,6 +3697,16 @@ async function loadMerch() {
           ${others.map(o => renderOrder(o, false)).join('')}
         </div>` : ''}
     </div>`;
+}
+
+async function bumpToteStock(variantId, delta) {
+  const { data: v } = await db.from('merch_variants').select('stock, size').eq('id', variantId).single();
+  if (!v) return;
+  const n = Math.max(0, v.stock + delta);
+  const { error } = await db.from('merch_variants').update({ stock: n }).eq('id', variantId);
+  if (error) return showToast(error.message, true);
+  showToast(`${v.size} → ${n} ✓`);
+  loadMerch();
 }
 
 async function editMerchStock(variantId, color, size, currentStock) {
@@ -3748,11 +3770,11 @@ async function showMerchQR(productId, productName, variantIds) {
 
 async function cancelMerchOrder(orderId) {
   if (!confirm('Annuler cette commande et remettre en stock ?')) return;
-  const { data: order } = await db.from('merch_orders').select('variant_id, status').eq('id', orderId).single();
+  const { data: order } = await db.from('merch_orders').select('variant_id, status, variant_label').eq('id', orderId).single();
   const { error } = await db.from('merch_orders').update({ status: 'cancelled' }).eq('id', orderId);
   if (error) return showToast(error.message, true);
   // Remettre en stock si pas encore livré
-  if (order && order.status !== 'cancelled') {
+  if (order && order.status !== 'cancelled' && !/\(sur commande\)/.test(order.variant_label || '')) {
     const { data: v } = await db.from('merch_variants').select('stock').eq('id', order.variant_id).single();
     if (v) await db.from('merch_variants').update({ stock: v.stock + 1 }).eq('id', order.variant_id);
   }
