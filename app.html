@@ -1268,6 +1268,9 @@ function showApp() {
     if (typeof fbq !== 'undefined') fbq('track', 'Purchase', { currency: 'EUR' });
     navigate('reserver');
     setTimeout(() => showPostPurchaseModal(), 600);
+  } else if (hash === '#merch') {
+    window.location.hash = '';
+    navigate('merch');
   } else if (hash === '#reserver' || (hash === '' && params.get('date'))) {
     const dateParam = params.get('date');
     window.location.hash = '';
@@ -3884,6 +3887,8 @@ function sortForfaits(a, b) {
 
 const MERCH_COLORS = { Black: '#1a1a1a', Blush: '#f48fb1', Moka: '#7a5c4a' };
 const MERCH_IMAGES = {
+  'Tote bag Yely': 'assets/tote-bag-yely.webp',
+  'Pack 2 tote bags Yely': 'assets/tote-bag-yely.webp',
   'Brassière Essentiel': 'https://peshstudio.fr/cdn/shop/files/6_2fcbe42d-662d-4278-9967-5c80bcb5f9db.png?v=1782814709&width=600',
   'Short Essentiel': 'https://peshstudio.fr/cdn/shop/files/7_a65d8aa8-cca2-4d06-9bd8-754cbd79e7a3.png?v=1782814735&width=600',
   'BO$$ GRIP': 'https://la-piri.com/cdn/shop/files/boss_grip_poledance_magnesie_dry_hands_monkeyhands_4.png?v=1782418633&width=1946',
@@ -3911,7 +3916,7 @@ async function loadMerchProducts(el, tabs) {
     const imgUrl = MERCH_IMAGES[p.name] || '';
     const isTote = /^(Tote bag|Pack 2 tote bags) Yely$/.test(p.name);
     const subtitle = isTote
-      ? (/^Pack/.test(p.name) ? '2 tote bags beiges floqués à la main au studio · phrases choisies sur place' : 'Tote bag beige floqué à la main au studio · 10 phrases au choix, à retrouver sur place')
+      ? (/^Pack/.test(p.name) ? '2 tote bags beiges floqués à la main au studio · phrases choisies sur place' : 'Tote bag beige floqué à la main au studio · 12 phrases au choix, à retrouver sur place')
       : (isSingleSku ? 'La Piri × Yely' : 'Pesh Studio × Yely');
     const singleVariant = isSingleSku ? (p.merch_variants || [])[0] : null;
     const singleStockText = singleVariant
