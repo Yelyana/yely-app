@@ -12,30 +12,31 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Yely - Espace Prof">
-<meta name="theme-color" content="#0f0d16">
+<meta name="theme-color" content="#F0EAE0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600&family=Tenor+Sans&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
-    --bg: #0f0d14; --bg2: #1a1625; --bg3: #231e30;
-    --accent: #9b7ddb; --accent2: #7c5cbf;
-    --text: #f0eaf8; --text2: #b8afd4; --text3: #7a7090;
-    --border: #2e2840; --green: #7dbf9b; --pink: #f5a4a8; --red: #e87a7a;
+    --bg: #F0EAE0; --bg2: #FFFFFF; --bg3: #F0EAE0;
+    --accent: #7B4FA6; --accent2: #3D1554;
+    --text: #3D1554; --text2: #7E8A96; --text3: #A0A8B0;
+    --border: rgba(61,21,84,0.12); --green: #4A9B6E; --pink: #C4748A; --red: #C45A5A;
+    --violet: #3D1554; --violet-light: #7B4FA6; --mauve-light: #EDE6F5;
   }
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+  body { font-family:'Tenor Sans',serif; background:var(--bg); color:var(--text); min-height:100vh; }
 
   /* AUTH */
   .auth-screen { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
   .auth-card { background:var(--bg2); border:1px solid var(--border); border-radius:20px; padding:32px; width:100%; max-width:380px; }
-  .auth-logo { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:300; margin-bottom:6px; }
+  .auth-logo { font-family:'DM Sans',sans-serif; font-size:28px; font-weight:700; margin-bottom:6px; }
   .auth-sub { font-size:12px; color:var(--text3); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:28px; }
 
   /* APP */
   .app { display:none; }
   .sidebar { position:fixed; left:0; top:0; bottom:0; width:220px; background:var(--bg2); border-right:1px solid var(--border); padding:24px 16px; display:flex; flex-direction:column; gap:4px; z-index:10; }
-  .sidebar-logo { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:300; padding:0 8px; margin-bottom:20px; }
+  .sidebar-logo { font-family:'DM Sans',sans-serif; font-size:22px; font-weight:700; padding:0 8px; margin-bottom:20px; }
   .sidebar-logo .sub { font-size:9px; color:var(--text3); letter-spacing:1.5px; text-transform:uppercase; margin-top:2px; }
   .nav-link { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; border:none; background:transparent; color:var(--text2); cursor:pointer; font-size:13px; width:100%; text-align:left; transition:all .15s; }
   .nav-link:hover { background:var(--bg3); color:var(--text); }
@@ -75,41 +76,41 @@
   @media(max-width:600px) { .grid-3,.grid-2 { grid-template-columns:1fr; } }
 
   /* COMPONENTS */
-  .page-title { font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:300; margin-bottom:4px; }
+  .page-title { font-family:'DM Sans',sans-serif; font-size:32px; font-weight:700; margin-bottom:4px; }
   .page-sub { font-size:13px; color:var(--text3); margin-bottom:24px; }
-  .card { background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:20px; margin-bottom:16px; }
+  .card { background:var(--bg2); border:1px solid var(--border); border-radius:18px; padding:20px; margin-bottom:16px; }
   .section-title { font-size:11px; color:var(--text3); text-transform:uppercase; letter-spacing:.5px; margin-bottom:12px; }
   .stat-card { background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:20px; }
-  .stat-val { font-family:'Cormorant Garamond',serif; font-size:36px; font-weight:300; }
+  .stat-val { font-family:'DM Sans',sans-serif; font-size:36px; font-weight:700; }
   .stat-lbl { font-size:11px; color:var(--text3); text-transform:uppercase; letter-spacing:.5px; margin-top:4px; }
   .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:24px; }
   .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px; }
 
-  .btn { padding:12px 20px; border-radius:12px; border:none; cursor:pointer; font-size:14px; font-weight:500; font-family:'Inter',sans-serif; transition:all .15s; width:100%; }
-  .btn-primary { background:var(--accent); color:#fff; }
-  .btn-primary:hover { background:var(--accent2); }
+  .btn { padding:12px 20px; border-radius:50px; border:none; cursor:pointer; font-size:14px; font-weight:500; font-family:'Tenor Sans',serif; transition:all .15s; width:100%; }
+  .btn-primary { background:linear-gradient(135deg,#3D1554,#7B4FA6); color:#fff; box-shadow:0 3px 10px rgba(61,21,84,0.25); }
+  .btn-primary:hover { opacity:.92; }
   .btn-ghost { background:transparent; border:1px solid var(--border); color:var(--text2); }
   .btn-sm { padding:6px 14px; font-size:12px; border-radius:8px; width:auto; }
-  .btn-danger { background:#e87a7a22; color:var(--red); border:1px solid #e87a7a44; }
+  .btn-danger { background:#C45A5A22; color:var(--red); border:1px solid #C45A5A44; }
 
   label { display:block; font-size:11px; color:var(--text3); letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
-  input, select, textarea { width:100%; padding:10px 14px; background:var(--bg3); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:14px; font-family:'Inter',sans-serif; outline:none; }
+  input, select, textarea { width:100%; padding:10px 14px; background:var(--bg3); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:14px; font-family:'Tenor Sans',serif; outline:none; }
   input:focus, select:focus, textarea:focus { border-color:var(--accent); }
   .form-group { margin-bottom:16px; }
 
   .badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:500; }
-  .badge-green { background:rgba(125,191,155,.15); color:var(--green); }
-  .badge-violet { background:rgba(155,125,219,.15); color:var(--accent); }
-  .badge-red { background:rgba(232,122,122,.15); color:var(--red); }
-  .badge-orange { background:rgba(251,146,60,.15); color:#fb923c; }
+  .badge-green { background:rgba(74,155,110,.15); color:var(--green); }
+  .badge-violet { background:rgba(123,79,166,.15); color:var(--accent); }
+  .badge-red { background:rgba(196,90,90,.15); color:var(--red); }
+  .badge-orange { background:rgba(196,138,90,.15); color:#C48A5A; }
 
   .cours-pill { background:var(--bg3); border-radius:10px; padding:10px 12px; margin-bottom:6px; cursor:pointer; border-left:3px solid var(--accent); transition:opacity .15s; }
   .cours-pill:hover { opacity:.85; }
 
-  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:100; display:none; align-items:center; justify-content:center; padding:20px; }
+  .modal-overlay { position:fixed; inset:0; background:rgba(34,16,48,.55); z-index:100; display:none; align-items:center; justify-content:center; padding:20px; }
   .modal-overlay.open { display:flex; }
   .modal { background:var(--bg2); border:1px solid var(--border); border-radius:20px; padding:28px; width:100%; max-width:520px; max-height:90vh; overflow-y:auto; }
-  .modal-title { font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:300; margin-bottom:16px; }
+  .modal-title { font-family:'DM Sans',sans-serif; font-size:26px; font-weight:700; margin-bottom:16px; }
 
   .loading { display:flex; align-items:center; justify-content:center; gap:12px; padding:60px; color:var(--text3); }
   .spinner { width:20px; height:20px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; }
@@ -128,7 +129,7 @@
 <div class="auth-screen" id="auth-screen">
   <div class="auth-card">
     <div style="text-align:center;margin-bottom:20px">
-      <img src="https://yelyana.github.io/Yelyintheair/yely-images/logo.svg" alt="Yely in the Air" style="height:90px;width:auto;filter:brightness(0) invert(1);opacity:0.9">
+      <img src="https://yelyana.github.io/Yelyintheair/yely-images/logo.svg" alt="Yely in the Air" style="height:90px;width:auto;filter:none;opacity:1">
     </div>
     <div class="auth-sub" style="text-align:center">Espace professeur</div>
     <div id="auth-form">
@@ -149,12 +150,13 @@
 <div class="app" id="app">
   <div class="sidebar">
     <div class="sidebar-logo">
-      <img src="https://yelyana.github.io/Yelyintheair/yely-images/logo.svg" alt="Yely in the Air" style="height:80px;width:auto;filter:brightness(0) invert(1);opacity:0.9;display:block;margin-bottom:6px">
+      <img src="https://yelyana.github.io/Yelyintheair/yely-images/logo.svg" alt="Yely in the Air" style="height:80px;width:auto;filter:none;opacity:1;display:block;margin-bottom:6px">
       <span class="sub">Espace Prof</span>
     </div>
-    <button class="nav-link active" id="nav-planning" onclick="showPage('planning')">📅 Planning</button>
+    <button class="nav-link active" id="nav-planning" onclick="showPage('planning')">📅 Mon planning</button>
+    <button class="nav-link" id="nav-studio" onclick="showPage('studio')">🏛️ Planning du studio</button>
     <button class="nav-link" id="nav-eleves" onclick="showPage('eleves')">👩 Mes élèves</button>
-    <button class="nav-link" id="nav-communaute" onclick="showPage('communaute')">💬 Communauté</button>
+    <button class="nav-link" id="nav-merch" onclick="showPage('merch')">🛍️ Merch</button>
     <button class="nav-link" id="nav-stats" onclick="showPage('stats')">📊 Mes stats</button>
     <button class="nav-link" id="nav-profil" onclick="showPage('profil')">⚙️ Mon profil</button>
     <div style="flex:1"></div>
@@ -162,16 +164,17 @@
   </div>
 
   <div class="mobile-top">
-    <img src="https://yelyana.github.io/Yelyintheair/yely-images/logo.svg" style="height:36px;width:auto;filter:brightness(0) invert(1);opacity:0.9;flex-shrink:0">
-    <div id="mob-page-title" style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:300;color:var(--text);flex:1;text-align:center">Mon Planning</div>
+    <img src="https://yelyana.github.io/Yelyintheair/yely-images/logo.svg" style="height:36px;width:auto;filter:none;opacity:1;flex-shrink:0">
+    <div id="mob-page-title" style="font-family:'DM Sans',sans-serif;font-size:24px;font-weight:700;color:var(--text);flex:1;text-align:center">Mon Planning</div>
     <div class="mob-avatar" id="mob-avatar" onclick="showPage('profil')">?</div>
   </div>
 
   <div class="mobile-bar">
     <div class="mobile-tabs">
       <button class="mobile-tab active" id="mob-planning" onclick="showPage('planning')"><span class="icon">📅</span>Planning</button>
+      <button class="mobile-tab" id="mob-studio" onclick="showPage('studio')"><span class="icon">🏛️</span>Studio</button>
       <button class="mobile-tab" id="mob-eleves" onclick="showPage('eleves')"><span class="icon">👩</span>Élèves</button>
-      <button class="mobile-tab" id="mob-communaute" onclick="showPage('communaute')"><span class="icon">💬</span>Commu</button>
+      <button class="mobile-tab" id="mob-merch" onclick="showPage('merch')"><span class="icon">🛍️</span>Merch</button>
       <button class="mobile-tab" id="mob-stats" onclick="showPage('stats')"><span class="icon">📊</span>Stats</button>
       <button class="mobile-tab" id="mob-profil" onclick="showPage('profil')"><span class="icon">⚙️</span>Profil</button>
     </div>
@@ -312,10 +315,10 @@ db.auth.onAuthStateChange(async (event, session) => {
 });
 
 // ── NAVIGATION ────────────────────────────────────────────
-const PAGE_TITLES = { planning: 'Mon Planning', eleves: 'Mes élèves', communaute: 'Communauté', reserver: 'Réserver un cours', stats: 'Mes stats', profil: 'Mon profil' };
+const PAGE_TITLES = { planning: 'Mon Planning', eleves: 'Mes élèves', studio: 'Planning du studio', merch: 'Merch', reserver: 'Réserver un cours', stats: 'Mes stats', profil: 'Mon profil' };
 
 function showPage(page) {
-  ['planning','eleves','communaute','stats','profil'].forEach(p => {
+  ['planning','studio','eleves','merch','stats','profil'].forEach(p => {
     document.getElementById('nav-'+p)?.classList.remove('active');
     document.getElementById('mob-'+p)?.classList.remove('active');
   });
@@ -323,14 +326,16 @@ function showPage(page) {
   document.getElementById('mob-'+page)?.classList.add('active');
   const titleEl = document.getElementById('mob-page-title');
   if (titleEl) titleEl.textContent = PAGE_TITLES[page] || '';
-  const pages = { planning: loadPlanning, eleves: loadEleves, communaute: loadCommunaute, stats: loadStats, profil: loadProfil };
+  if (page === 'planning') profStudioView = false;
+  if (page === 'studio') profStudioView = true;
+  const pages = { planning: loadPlanning, studio: loadPlanning, eleves: loadEleves, merch: loadProfMerch, stats: loadStats, profil: loadProfil };
   if (pages[page]) pages[page]();
 }
 
 function showToast(msg, isErr) {
   const t = document.getElementById('toast');
   t.textContent = msg;
-  t.style.borderColor = isErr ? '#e87a7a44' : 'var(--border)';
+  t.style.borderColor = isErr ? '#C45A5A44' : 'var(--border)';
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 3000);
 }
@@ -463,11 +468,8 @@ async function loadPlanning() {
   document.getElementById('main-content').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
       <div class="page-title" style="margin-bottom:0">${profStudioView ? 'Planning du studio' : 'Mon Planning'}</div>
-      <div style="display:flex;background:var(--bg2);border-radius:10px;padding:3px;gap:2px">
-        <button onclick="profStudioView=false;loadPlanning()" style="padding:5px 10px;border:none;border-radius:8px;font-size:12px;cursor:pointer;font-weight:${!profStudioView?'600':'400'};background:${!profStudioView?'var(--accent)':'transparent'};color:${!profStudioView?'#fff':'var(--text2)'}">Mes cours</button>
-        <button onclick="profStudioView=true;loadPlanning()" style="padding:5px 10px;border:none;border-radius:8px;font-size:12px;cursor:pointer;font-weight:${profStudioView?'600':'400'};background:${profStudioView?'var(--accent)':'transparent'};color:${profStudioView?'#fff':'var(--text2)'}">Studio</button>
-      </div>
     </div>
+    ${profStudioView ? `<div style="font-size:12px;color:var(--text3);margin:2px 0 14px">Tous les cours du studio · inscris-toi gratuitement à un cours</div>` : ''}
 
     ${next ? `<div style="background:linear-gradient(135deg,var(--accent)22,var(--accent)11);border:1px solid var(--accent)44;border-radius:16px;padding:16px;margin-bottom:20px">
       <div style="font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Prochain cours</div>
@@ -525,7 +527,7 @@ async function loadPlanning() {
       const allCours = [...data.air, ...data.terre].sort((a,b) => a.courses?.start_time?.localeCompare(b.courses?.start_time));
       if (!allCours.length) return `<div style="text-align:center;padding:40px;color:var(--text3)">Aucun cours ce jour</div>`;
       return allCours.map(ci => {
-        const color = ci.courses?.disciplines?.color || '#a78bfa';
+        const color = ci.courses?.disciplines?.color || '#7B4FA6';
         const name = ci.courses?.custom_name || ci.courses?.disciplines?.name || 'Cours';
         const isMine = (ci.courses?.teacher_id || ci.teacher_id) === currentUser.id || ci.replacement_teacher_id === currentUser.id;
         const teacherName = ci.courses?.profiles?.full_name || '';
@@ -536,7 +538,7 @@ async function loadPlanning() {
           : isMine
             ? `<div style="font-size:11px;background:${color}22;color:${color};padding:4px 8px;border-radius:6px;font-weight:600">Mon cours →</div>`
             : isBooked
-              ? `<span style="font-size:12px;color:#7dbf9b;font-weight:600">✓ Inscrite</span><button onclick="event.stopPropagation();cancelProfCourse('${ci.id}')" style="padding:3px 8px;border:1px solid #e87a7a44;border-radius:6px;background:transparent;color:#e87a7a;font-size:11px;cursor:pointer">Annuler</button>`
+              ? `<span style="font-size:12px;color:#4A9B6E;font-weight:600">✓ Inscrite</span><button onclick="event.stopPropagation();cancelProfCourse('${ci.id}')" style="padding:3px 8px;border:1px solid #C45A5A44;border-radius:6px;background:transparent;color:#C45A5A;font-size:11px;cursor:pointer">Annuler</button>`
               : `<button onclick="event.stopPropagation();bookProfCourse('${ci.id}')" style="padding:5px 12px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;cursor:pointer">S'inscrire</button>`;
         return `<div onclick="openSeance('${ci.id}')" style="background:var(--card);border-left:4px solid ${color};border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;${pastOpacity}">
           <div style="display:flex;justify-content:space-between;align-items:center">
@@ -546,8 +548,8 @@ async function loadPlanning() {
               ${profStudioView && !isMine && teacherName ? `<div style="font-size:11px;color:var(--text3);margin-top:2px">👤 ${esc(teacherName)}</div>` : ''}
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
-              <span style="font-size:11px;color:${(ci.booked_count||0) >= (ci.courses?.max_students||99) ? '#e87a7a' : 'var(--text3)'};font-weight:500">${ci.booked_count||0}/${ci.courses?.max_students||'?'}</span>
-              ${ci.teacher_fee_waived ? `<span style="font-size:10px;background:rgba(245,200,66,0.15);color:#f5c842;padding:2px 7px;border-radius:5px;font-weight:600">🎁 Offert</span>` : ''}
+              <span style="font-size:11px;color:${(ci.booked_count||0) >= (ci.courses?.max_students||99) ? '#C45A5A' : 'var(--text3)'};font-weight:500">${ci.booked_count||0}/${ci.courses?.max_students||'?'}</span>
+              ${ci.teacher_fee_waived ? `<span style="font-size:10px;background:rgba(196,138,90,0.15);color:#C48A5A;padding:2px 7px;border-radius:5px;font-weight:600">🎁 Offert</span>` : ''}
               <div style="display:flex;flex-direction:row;align-items:center;gap:6px;flex-wrap:nowrap">${badge}</div>
             </div>
           </div>
@@ -570,7 +572,7 @@ async function openSeance(instanceId) {
   const cpVisits = (allPartnerVisits || []).filter(v => !v.source || v.source === 'classpass');
   const wpVisits = (allPartnerVisits || []).filter(v => v.source === 'wellpass');
 
-  const color = ci?.courses?.disciplines?.color || '#a78bfa';
+  const color = ci?.courses?.disciplines?.color || '#7B4FA6';
   const name = ci?.courses?.custom_name || ci?.courses?.disciplines?.name || 'Cours';
   const date = ci?.date ? new Date(ci.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}) : '';
   const present = (bookings||[]).filter(b => b.attended === true).length + (allPartnerVisits||[]).filter(v => v.attended === true).length;
@@ -621,7 +623,7 @@ async function openSeance(instanceId) {
             <span style="font-size:11px;color:var(--text3)">${esc(b.profiles.phone)}</span>
             <a href="https://wa.me/${b.profiles.phone.replace(/\D/g,'')}" target="_blank" style="font-size:10px;color:#25d366;text-decoration:none">WhatsApp</a>
           </div>` : ''}
-          ${b.guest_name ? `<div style="font-size:12px;color:#a78bfa;margin-top:2px">🎁 ${esc(b.guest_name)} <span style="font-size:10px;opacity:0.7">invité(e)</span></div>` : ''}
+          ${b.guest_name ? `<div style="font-size:12px;color:#7B4FA6;margin-top:2px">🎁 ${esc(b.guest_name)} <span style="font-size:10px;opacity:0.7">invité(e)</span></div>` : ''}
         </div>
         <div style="display:flex;gap:6px">
           <button onclick="profMarkAttendance('${b.id}',true,'${instanceId}')"
@@ -636,7 +638,7 @@ async function openSeance(instanceId) {
       <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
         <div>
           <div style="font-size:13px;font-weight:500">${esc(v.converted?.full_name || v.visitor_name || 'ClassPass')}</div>
-          <div style="font-size:11px;color:#fb923c;margin-top:2px">🟠 ClassPass</div>
+          <div style="font-size:11px;color:#C48A5A;margin-top:2px">🟠 ClassPass</div>
         </div>
         <div style="display:flex;gap:6px">
           <button onclick="profMarkCpAttendance('${v.id}',true,'${instanceId}')"
@@ -651,7 +653,7 @@ async function openSeance(instanceId) {
       <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
         <div>
           <div style="font-size:13px;font-weight:500">${esc(v.converted?.full_name || v.visitor_name || 'Wellpass')}</div>
-          <div style="font-size:11px;color:#3b82f6;margin-top:2px">🔵 Wellpass</div>
+          <div style="font-size:11px;color:#6A8FC4;margin-top:2px">🔵 Wellpass</div>
         </div>
         <div style="display:flex;gap:6px">
           <button onclick="profMarkCpAttendance('${v.id}',true,'${instanceId}')"
@@ -809,7 +811,7 @@ async function loadEleves() {
         const attended = stats.attended || 0;
         const rate = total > 0 ? Math.round(attended / total * 100) : 0;
         const lastCours = stats.courses?.map(b => b.course_instance_id).pop();
-        const rateColor = rate >= 80 ? 'var(--green)' : rate >= 50 ? '#fb923c' : 'var(--red)';
+        const rateColor = rate >= 80 ? 'var(--green)' : rate >= 50 ? '#C48A5A' : 'var(--red)';
         return `<div class="card" style="padding:14px 16px;cursor:pointer" onclick="openEleveDetail('${esc(p.id)}','${esc(p.full_name)}')">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <div>
@@ -844,7 +846,7 @@ async function openEleveDetail(studentId, name) {
   const total = bookings?.length || 0;
   const attended = bookings?.filter(b => b.attended).length || 0;
   const rate = total > 0 ? Math.round(attended/total*100) : 0;
-  const rateColor = rate >= 80 ? 'var(--green)' : rate >= 50 ? '#fb923c' : 'var(--red)';
+  const rateColor = rate >= 80 ? 'var(--green)' : rate >= 50 ? '#C48A5A' : 'var(--red)';
 
   const history = myInstanceIds.filter(ci => bookings?.find(b => b.course_instance_id === ci.id));
 
@@ -990,7 +992,7 @@ async function renderCommTab() {
       ? `<img src="${safeUrl(p.profiles.avatar_url)}" style="width:36px;height:36px;border-radius:50%;object-fit:cover">`
       : `<div style="width:36px;height:36px;border-radius:50%;background:var(--accent)22;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--accent);flex-shrink:0">${initials}</div>`;
     const role = p.profiles?.role;
-    const badge = role === 'admin' ? `<span style="font-size:9px;background:rgba(155,125,219,0.2);color:var(--accent);padding:2px 6px;border-radius:10px;margin-left:6px">Ana</span>`
+    const badge = role === 'admin' ? `<span style="font-size:9px;background:rgba(123,79,166,0.2);color:var(--accent);padding:2px 6px;border-radius:10px;margin-left:6px">Ana</span>`
       : role === 'teacher' ? `<span style="font-size:9px;background:var(--accent)22;color:var(--accent);padding:2px 6px;border-radius:10px;margin-left:6px">Prof</span>` : '';
     const liked = p.community_reactions?.some(r => r.user_id === currentUser.id);
     const likeCount = p.community_reactions?.length || 0;
@@ -1000,7 +1002,7 @@ async function renderCommTab() {
     const postMenu = isOwn ? `
       <div style="position:relative;display:inline-block">
         <button onclick="togglePostMenu(${p.id})" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;line-height:1;padding:0 4px">⋯</button>
-        <div id="pmenu-${p.id}" style="display:none;position:absolute;right:0;top:24px;background:var(--bg3,#231e30);border:1px solid var(--border);border-radius:10px;z-index:20;min-width:130px;box-shadow:0 4px 20px rgba(0,0,0,0.4)">
+        <div id="pmenu-${p.id}" style="display:none;position:absolute;right:0;top:24px;background:var(--bg3,#F0EAE0);border:1px solid var(--border);border-radius:10px;z-index:20;min-width:130px;box-shadow:0 4px 20px rgba(0,0,0,0.4)">
           <button onclick="editProfPost(${p.id},${JSON.stringify(p.content).replace(/</g,'\\u003c').replace(/"/g,'&quot;')})" style="display:block;width:100%;padding:10px 14px;background:none;border:none;color:var(--text);font-size:13px;text-align:left;cursor:pointer">✏️ Modifier</button>
           <button onclick="deleteProfPost(${p.id})" style="display:block;width:100%;padding:10px 14px;background:none;border:none;color:var(--red);font-size:13px;text-align:left;cursor:pointer">🗑 Supprimer</button>
         </div>
@@ -1025,7 +1027,7 @@ async function renderCommTab() {
                   <span style="color:var(--text2)">${opt}</span>
                   <span style="color:var(--text3)">${count} vote${count!==1?'s':''} · ${pct}%</span>
                 </div>
-                <div style="height:6px;border-radius:3px;background:var(--bg,#0f0d14);overflow:hidden">
+                <div style="height:6px;border-radius:3px;background:var(--bg,#F0EAE0);overflow:hidden">
                   <div style="height:100%;width:${pct}%;background:var(--accent);border-radius:3px"></div>
                 </div>
               </div>`;
@@ -1038,7 +1040,7 @@ async function renderCommTab() {
           })() : `<div id="pcontent-${p.id}" style="font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:10px">${esc(p.content)}</div>`}
           <div id="comments-${p.id}" style="display:none;margin-bottom:10px"></div>
           <div style="display:flex;gap:16px">
-            <button onclick="profToggleLike(${p.id},this)" style="background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:4px;color:${liked?'#e87a7a':'var(--text3)'};font-size:13px">${liked?'❤️':'🤍'} <span>${likeCount}</span></button>
+            <button onclick="profToggleLike(${p.id},this)" style="background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:4px;color:${liked?'#C45A5A':'var(--text3)'};font-size:13px">${liked?'❤️':'🤍'} <span>${likeCount}</span></button>
             <button onclick="toggleProfComments(${p.id})" style="background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:4px;color:var(--text3);font-size:13px">💬 <span id="ccount-${p.id}">${commentCount}</span></button>
           </div>
         </div>
@@ -1053,22 +1055,22 @@ async function renderCommTab() {
 
   const pollToggleHtml = !isProfs ? `
     <div style="display:flex;gap:6px;margin-bottom:10px">
-      <button onclick="switchCommMode('text')" id="mode-text" style="padding:5px 12px;border-radius:8px;border:none;cursor:pointer;font-size:12px;background:${!commPollMode?'var(--accent)':'var(--bg3,#231e30)'};color:${!commPollMode?'#fff':'var(--text2)'}">✍️ Message</button>
-      <button onclick="switchCommMode('poll')" id="mode-poll" style="padding:5px 12px;border-radius:8px;border:none;cursor:pointer;font-size:12px;background:${commPollMode?'var(--accent)':'var(--bg3,#231e30)'};color:${commPollMode?'#fff':'var(--text2)'}">📊 Sondage</button>
+      <button onclick="switchCommMode('text')" id="mode-text" style="padding:5px 12px;border-radius:8px;border:none;cursor:pointer;font-size:12px;background:${!commPollMode?'var(--accent)':'var(--bg3,#F0EAE0)'};color:${!commPollMode?'#fff':'var(--text2)'}">✍️ Message</button>
+      <button onclick="switchCommMode('poll')" id="mode-poll" style="padding:5px 12px;border-radius:8px;border:none;cursor:pointer;font-size:12px;background:${commPollMode?'var(--accent)':'var(--bg3,#F0EAE0)'};color:${commPollMode?'#fff':'var(--text2)'}">📊 Sondage</button>
     </div>` : '';
 
   const composeInner = commPollMode && !isProfs ? `
     <input id="poll-q" placeholder="Ta question pour les élèves…" style="width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);font-size:14px;outline:none;padding-bottom:8px;margin-bottom:10px;font-family:inherit">
     <div id="poll-opts-list" style="display:flex;flex-direction:column;gap:6px">
-      <input class="poll-opt" placeholder="Option 1" style="background:var(--bg3,#231e30);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;padding:7px 10px;font-family:inherit">
-      <input class="poll-opt" placeholder="Option 2" style="background:var(--bg3,#231e30);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;padding:7px 10px;font-family:inherit">
+      <input class="poll-opt" placeholder="Option 1" style="background:var(--bg3,#F0EAE0);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;padding:7px 10px;font-family:inherit">
+      <input class="poll-opt" placeholder="Option 2" style="background:var(--bg3,#F0EAE0);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;padding:7px 10px;font-family:inherit">
     </div>
     <button onclick="addPollOption()" id="add-opt-btn" style="font-size:12px;color:var(--accent);background:none;border:none;cursor:pointer;padding:6px 0 0;text-align:left">+ Ajouter une option</button>` : `
     <textarea id="comm-text" placeholder="${isProfs ? 'Message entre profs…' : 'Message aux élèves…'}" style="width:100%;background:transparent;border:none;color:var(--text);font-size:14px;resize:none;outline:none;min-height:70px;font-family:inherit"></textarea>`;
 
   el.innerHTML = `
     <div style="background:var(--bg2);border-radius:14px;padding:14px;margin-bottom:16px;border:2px solid ${isProfs ? 'rgba(245,158,11,0.4)' : 'var(--border)'}">
-      <div style="font-size:11px;font-weight:600;color:${audienceColor};letter-spacing:0.5px;margin-bottom:10px;padding:5px 10px;background:${isProfs ? 'rgba(245,158,11,0.1)' : 'rgba(155,125,219,0.08)'};border-radius:8px;display:inline-block">${audienceLabel}</div>
+      <div style="font-size:11px;font-weight:600;color:${audienceColor};letter-spacing:0.5px;margin-bottom:10px;padding:5px 10px;background:${isProfs ? 'rgba(245,158,11,0.1)' : 'rgba(123,79,166,0.08)'};border-radius:8px;display:inline-block">${audienceLabel}</div>
       ${pollToggleHtml}
       ${composeInner}
       <div style="display:flex;justify-content:flex-end;margin-top:8px">
@@ -1092,7 +1094,7 @@ function addPollOption() {
   const inp = document.createElement('input');
   inp.className = 'poll-opt';
   inp.placeholder = `Option ${count + 1}`;
-  inp.style.cssText = 'background:var(--bg3,#231e30);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;padding:7px 10px;font-family:inherit';
+  inp.style.cssText = 'background:var(--bg3,#F0EAE0);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;padding:7px 10px;font-family:inherit';
   list.appendChild(inp);
   if (count + 1 >= 4) { const btn = document.getElementById('add-opt-btn'); if (btn) btn.style.display = 'none'; }
 }
@@ -1137,7 +1139,7 @@ async function editProfPost(postId, currentContent) {
   const el = document.getElementById(`pcontent-${postId}`);
   if (!el) return;
   el.innerHTML = `
-    <textarea id="edit-text-${postId}" style="width:100%;background:var(--bg3,#231e30);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;padding:8px;resize:none;font-family:inherit;min-height:60px">${currentContent}</textarea>
+    <textarea id="edit-text-${postId}" style="width:100%;background:var(--bg3,#F0EAE0);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;padding:8px;resize:none;font-family:inherit;min-height:60px">${currentContent}</textarea>
     <div style="display:flex;gap:8px;margin-top:6px">
       <button onclick="saveProfPost(${postId})" style="padding:6px 14px;border-radius:8px;border:none;background:var(--accent);color:#fff;font-size:12px;cursor:pointer">Sauvegarder</button>
       <button onclick="renderCommTab()" style="padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:none;color:var(--text2);font-size:12px;cursor:pointer">Annuler</button>
@@ -1254,7 +1256,7 @@ async function loadReserver() {
     return `<div style="margin-bottom:20px">
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border)">${dayLabel}</div>
       ${cis.map(ci => {
-        const color = ci.courses?.disciplines?.color || '#a78bfa';
+        const color = ci.courses?.disciplines?.color || '#7B4FA6';
         const name = ci.courses?.custom_name || ci.courses?.disciplines?.name || 'Cours';
         const teacher = ci.courses?.profiles?.full_name || '';
         const booked = bookedIds.has(ci.id);
@@ -1265,7 +1267,7 @@ async function loadReserver() {
             <div style="font-size:12px;color:var(--text3);margin-top:2px">${(ci.start_time||ci.courses?.start_time||'').slice(0,5)} · ${esc(teacher)}${ci.courses?.salle ? ` · ${esc(ci.courses.salle)}` : ''}</div>
           </div>
           ${booked
-            ? `<div style="display:flex;align-items:center;gap:6px"><span style="font-size:12px;color:#7dbf9b;font-weight:600">✓ Inscrite</span><button onclick="cancelProfCourse('${ci.id}')" style="padding:3px 8px;border:1px solid #e87a7a44;border-radius:6px;background:transparent;color:#e87a7a;font-size:11px;cursor:pointer">Annuler</button></div>`
+            ? `<div style="display:flex;align-items:center;gap:6px"><span style="font-size:12px;color:#4A9B6E;font-weight:600">✓ Inscrite</span><button onclick="cancelProfCourse('${ci.id}')" style="padding:3px 8px;border:1px solid #C45A5A44;border-radius:6px;background:transparent;color:#C45A5A;font-size:11px;cursor:pointer">Annuler</button></div>`
             : full
               ? `<span style="font-size:12px;color:var(--text3)">Complet</span>`
               : `<button onclick="bookProfCourse('${ci.id}')" style="padding:7px 14px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;cursor:pointer">Réserver</button>`
@@ -1390,7 +1392,7 @@ async function loadStats() {
   const courseStats = {};
   mergedInstances.forEach(ci => {
     const name = ci.courses?.custom_name || ci.courses?.disciplines?.name || 'Cours';
-    const color = ci.courses?.disciplines?.color || '#a78bfa';
+    const color = ci.courses?.disciplines?.color || '#7B4FA6';
     const max = ci.courses?.max_students || 10;
     if (!courseStats[name]) courseStats[name] = { count:0, bookings:0, max, color };
     courseStats[name].count++;
@@ -1573,6 +1575,323 @@ document.addEventListener('visibilitychange', () => {
     location.reload();
   }
 });
+
+// ── MERCH (même boutique que l'appli élève) ──
+const MERCH_COLORS = { Black: '#1a1a1a', Blush: '#f48fb1', Moka: '#7a5c4a' };
+const MERCH_IMAGES = {
+  'Tote bag Yely': 'assets/tote-bag-yely.webp',
+  'Pack 2 tote bags Yely': 'assets/tote-bag-yely.webp',
+  'Brassière Essentiel': 'https://peshstudio.fr/cdn/shop/files/6_2fcbe42d-662d-4278-9967-5c80bcb5f9db.png?v=1782814709&width=600',
+  'Short Essentiel': 'https://peshstudio.fr/cdn/shop/files/7_a65d8aa8-cca2-4d06-9bd8-754cbd79e7a3.png?v=1782814735&width=600',
+  'BO$$ GRIP': 'https://la-piri.com/cdn/shop/files/boss_grip_poledance_magnesie_dry_hands_monkeyhands_4.png?v=1782418633&width=1946',
+};
+
+async function loadMerchProducts(el, tabs) {
+  const [{ data: products }, { data: myOrders }] = await Promise.all([
+    db.from('merch_products').select('*, merch_variants(*)').eq('active', true).order('sort_order'),
+    db.from('merch_orders').select('id, status, product_name, variant_label, created_at, unit_price_cents').eq('student_id', currentUser?.id).order('created_at', { ascending: false }).limit(5),
+  ]);
+
+  // Produits essentiels (vêtements de pratique) vs moins essentiels
+  const ESSENTIAL = ['Brassière Essentiel', 'Short Essentiel'];
+  const norm = (t) => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const isEssential = (name) => ESSENTIAL.some(e => norm(name).includes(norm(e)));
+
+  const renderProduct = (p) => {
+    const sizes = [...new Set((p.merch_variants || []).map(v => v.size).filter(Boolean))].sort((a,b) => {
+      const order = ['XS','S','M','L','XL','XXL'];
+      return order.indexOf(a) - order.indexOf(b);
+    });
+    const colors = [...new Set((p.merch_variants || []).map(v => v.color).filter(Boolean))];
+    const isSingleSku = colors.length === 0 && sizes.length === 0;
+    const pid = p.id;
+    const imgUrl = MERCH_IMAGES[p.name] || '';
+    const isTote = /^(Tote bag|Pack 2 tote bags) Yely$/.test(p.name);
+    const isToteSel = p.name === 'Tote bag Yely' && (p.merch_variants || []).length > 1;
+    const subtitle = isTote
+      ? (/^Pack/.test(p.name) ? '2 tote bags beiges floqués à la main au studio · phrases choisies sur place' : 'Tote bag beige floqué à la main au studio · 12 phrases au choix, à retrouver sur place')
+      : (isSingleSku ? 'La Piri × Yely' : 'Pesh Studio × Yely');
+    const singleVariant = isSingleSku ? (p.merch_variants || [])[0] : null;
+    const singleStockText = singleVariant
+      ? (singleVariant.stock <= 0 ? '❌ Plus en stock' : singleVariant.stock === 1 ? '⚠️ Dernier article' : `✓ ${singleVariant.stock} en stock`)
+      : '';
+    const singleStockColor = singleVariant
+      ? (singleVariant.stock <= 0 ? '#e87a7a' : singleVariant.stock === 1 ? '#c47a20' : 'var(--text3)')
+      : 'var(--text3)';
+    const initiallyReady = !isToteSel && isSingleSku && singleVariant && singleVariant.stock > 0;
+    const essential = isEssential(p.name);
+
+    return `
+    <div class="card card-sm" style="margin-bottom:10px;overflow:hidden${essential ? '' : ';opacity:0.85'}" id="merch-card-${pid}">
+      <div style="display:flex;gap:0;align-items:stretch">
+        ${imgUrl ? `<div style="width:120px;flex-shrink:0;background:var(--bg2);display:flex;align-items:center;justify-content:center;padding:6px"><img src="${imgUrl}" alt="${esc(p.name)}" style="width:100%;height:auto;max-height:150px;object-fit:contain;display:block"></div>` : ''}
+        <div style="padding:12px 14px;flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:4px">
+            <div style="font-size:14px;font-weight:700;line-height:1.2">${esc(p.name)}</div>
+            <div style="font-size:14px;font-weight:700;color:var(--violet-light);flex-shrink:0">${(p.price_cents/100).toFixed(0)} €</div>
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px">${subtitle}</div>
+          ${isToteSel ? `
+          <div style="margin-top:8px">
+            <select id="tote-phrase-${pid}" onchange="selectTotePhrase(${pid})" style="width:100%;padding:9px 10px;border-radius:10px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-family:inherit">
+              <option value="">Choisis ta phrase…</option>
+              ${(p.merch_variants || []).slice().sort((x,y)=>(y.stock>0)-(x.stock>0) || x.id-y.id).map(v => `<option value="${v.id}">${esc(v.size || '')}${v.stock > 0 ? '' : ' (sur commande)'}</option>`).join('')}
+            </select>
+            <div style="font-size:11px;margin-top:6px;min-height:14px;color:var(--text3)" id="tote-info-${pid}"></div>
+          </div>
+          ` : isSingleSku ? `
+          <div style="font-size:11px;margin-top:6px;color:${singleStockColor}" id="merch-stock-${pid}">${singleStockText}</div>
+          ` : `
+          <div style="margin-top:8px">
+            <div style="display:flex;gap:6px;flex-wrap:wrap" id="merch-colors-${pid}">
+              ${colors.map(c => `
+                <button onclick="selectMerchColor(${pid},'${c}')" id="merch-color-${pid}-${c}"
+                  style="width:22px;height:22px;border-radius:50%;background:${MERCH_COLORS[c]||'#888'};border:2px solid transparent;cursor:pointer;transition:all 0.15s"
+                  title="${c}"></button>`).join('')}
+            </div>
+            <div style="font-size:10px;color:var(--text3);margin-top:3px" id="merch-color-label-${pid}">Choisir une couleur</div>
+          </div>
+          <div style="margin-top:6px">
+            <div style="display:flex;gap:4px;flex-wrap:wrap" id="merch-sizes-${pid}">
+              ${sizes.map(s => `
+                <button onclick="selectMerchSize(${pid},'${s}')" id="merch-size-${pid}-${s}"
+                  style="padding:3px 8px;border-radius:6px;border:1.5px solid var(--border);background:var(--card);font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;color:var(--text)">
+                  ${s}
+                </button>`).join('')}
+            </div>
+            <div style="font-size:10px;color:var(--text3);margin-top:3px" id="merch-stock-${pid}"></div>
+          </div>
+          <div style="font-size:10px;color:var(--text3);margin-top:4px" id="merch-hint-${pid}">Choisis couleur & taille</div>
+          `}
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">
+            <button onclick="buyMerchStripe(${pid})" id="merch-btn-stripe-${pid}"
+              style="width:100%;padding:11px 12px;border-radius:50px;border:none;background:linear-gradient(135deg,#3D1554,#7B4FA6);color:#fff;font-size:13px;font-weight:700;letter-spacing:.02em;cursor:pointer;box-shadow:0 3px 10px rgba(61,21,84,0.25);opacity:${initiallyReady?'1':'0.45'}"
+              ${initiallyReady?'':'disabled'}>💳 Payer par carte</button>
+            <button onclick="orderTote(${pid})" id="tote-btn-order-${pid}" style="display:none;width:100%;padding:11px 12px;border-radius:50px;border:none;background:linear-gradient(135deg,#3D1554,#7B4FA6);color:#fff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(61,21,84,0.25)">🧵 Commander</button>
+            <button onclick="buyMerchCash(${pid})" id="merch-btn-cash-${pid}"
+              style="width:100%;padding:9px 12px;border-radius:50px;border:1.5px solid rgba(61,21,84,0.3);background:transparent;color:#3D1554;font-size:12px;font-weight:600;cursor:pointer;opacity:${initiallyReady?'1':'0.45'}"
+              ${initiallyReady?'':'disabled'}>💵 Payer en liquide au studio</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  };
+
+  const ordersHtml = myOrders?.length ? `
+    <div style="margin-top:20px">
+      <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Mes commandes</div>
+      ${myOrders.map(o => {
+        const statusLabel = { pending_cash:'⏳ En attente (liquide)', paid:'✅ Payé', cancelled:'❌ Annulé', stripe_pending:'⏳ Paiement en cours', stripe_paid:'✅ Payé par carte' }[o.status] || o.status;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
+          <div>
+            <div style="font-weight:600">${esc(o.product_name)} — ${esc(o.variant_label)}</div>
+            <div style="font-size:11px;color:var(--text3)">${new Date(o.created_at).toLocaleDateString('fr-FR')}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:12px;color:var(--text3)">${(o.unit_price_cents/100).toFixed(2).replace('.',',')} €</div>
+            <div style="font-size:11px;color:var(--text3)">${statusLabel}</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>` : '';
+
+  // Lou's code — bandeau compact
+  const louHtml = `
+    <div style="background:linear-gradient(135deg,rgba(155,125,219,0.15),rgba(155,125,219,0.05));border:1.5px solid rgba(155,125,219,0.3);border-radius:12px;padding:8px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center">
+      <div style="font-size:18px;flex-shrink:0">🩱</div>
+      <div style="flex:1;min-width:0;font-size:12px;color:var(--text2);line-height:1.3"><b style="color:var(--violet)">Lou's Pole Wear</b> · -10% avec le code</div>
+      <div style="background:var(--violet);color:var(--ivoire);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;letter-spacing:.05em">YELY10</div>
+      <button onclick="navigator.clipboard.writeText('YELY10').then(()=>showToast('Code copié ✓'))" style="background:rgba(155,125,219,0.15);border:1px solid rgba(155,125,219,0.3);border-radius:8px;padding:4px 10px;font-size:11px;color:var(--violet-light);cursor:pointer;font-weight:600">Copier</button>
+    </div>`;
+
+  // Séparer : tote bags en premier, puis essentiels, puis le reste
+  const isToteName = (n) => /^(Tote bag|Pack 2 tote bags) Yely$/.test(n);
+  const totes = (products||[]).filter(p => isToteName(p.name));
+  const isAccName = (n) => /grip|chaussette/.test(norm(n));
+  const accessories = (products||[]).filter(p => !isToteName(p.name) && isAccName(p.name));
+  const essential = (products||[]).filter(p => !isToteName(p.name) && !isAccName(p.name) && isEssential(p.name));
+  const nonEssential = (products||[]).filter(p => !isToteName(p.name) && !isAccName(p.name) && !isEssential(p.name));
+  const secTitle = (id, t, first) => `<div id="${id}" style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin:${first?'0':'18px'} 0 10px;font-weight:600;scroll-margin-top:70px">${t}</div>`;
+
+  const chips = [totes.length?['merch-sec-totes','👜 Tote bags']:null, accessories.length?['merch-sec-acc','🧦 Grips & chaussettes']:null, essential.length?['merch-sec-ess','🩱 Brassières & shorts']:null, nonEssential.length?['merch-sec-autres','✨ Créations']:null].filter(Boolean);
+  const chipsHtml = chips.length > 1 ? `<div style="display:flex;gap:8px;margin-bottom:14px;overflow-x:auto">${chips.map(([id,l]) => `<button onclick="document.getElementById('${id}').scrollIntoView({behavior:'smooth',block:'start'})" style="flex-shrink:0;padding:7px 14px;border-radius:50px;border:1.5px solid rgba(61,21,84,0.25);background:var(--card);color:var(--text);font-size:12px;font-weight:600;cursor:pointer">${l}</button>`).join('')}</div>` : '';
+
+  const toteSection = totes.length ? secTitle('merch-sec-totes','Tote bags Yely', true) + totes.map(renderProduct).join('') : '';
+  const accSection = accessories.length ? secTitle('merch-sec-acc','Grips & chaussettes', !totes.length) + accessories.map(renderProduct).join('') : '';
+  const essentialSection = essential.length ? secTitle('merch-sec-ess','Brassières & shorts', !totes.length && !accessories.length) + essential.map(renderProduct).join('') : '';
+  const nonEssentialSection = nonEssential.length ? secTitle('merch-sec-autres','Créations', false) + nonEssential.map(renderProduct).join('') : '';
+
+  el.innerHTML = tabs + chipsHtml + toteSection + accSection + essentialSection + nonEssentialSection + louHtml + ordersHtml + `<div style="height:12px"></div>`;
+
+  // Stocker les variants en mémoire pour les interactions
+  window._merchData = {};
+  (products||[]).forEach(p => { window._merchData[p.id] = { variants: p.merch_variants, selectedColor: null, selectedSize: null, name: p.name }; });
+}
+
+function selectMerchColor(pid, color) {
+  const d = window._merchData?.[pid]; if (!d) return;
+  d.selectedColor = color;
+  // Mettre à jour visuels couleurs
+  const colors = [...new Set(d.variants.map(v => v.color).filter(Boolean))];
+  colors.forEach(c => {
+    const btn = document.getElementById(`merch-color-${pid}-${c}`);
+    if (btn) btn.style.border = c === color ? '2.5px solid var(--violet-light)' : '2px solid transparent';
+  });
+  document.getElementById(`merch-color-label-${pid}`).textContent = color;
+  const hint = document.getElementById(`merch-hint-${pid}`);
+  if (hint) hint.textContent = d.selectedSize ? '' : '👆 Choisis maintenant une taille';
+  updateMerchSizes(pid);
+  updateMerchButtons(pid);
+}
+
+function selectMerchSize(pid, size) {
+  const d = window._merchData?.[pid]; if (!d) return;
+  d.selectedSize = size;
+  const sizes = [...new Set(d.variants.map(v => v.size).filter(Boolean))].sort((a,b) => { const o=['XS','S','M','L','XL','XXL']; return o.indexOf(a)-o.indexOf(b); });
+  sizes.forEach(s => {
+    const btn = document.getElementById(`merch-size-${pid}-${s}`);
+    if (btn) { btn.style.background = s === size ? 'rgba(155,125,219,0.2)' : 'var(--card)'; btn.style.borderColor = s === size ? 'var(--violet-light)' : 'var(--border)'; btn.style.color = s === size ? 'var(--violet-light)' : 'var(--text)'; }
+  });
+  updateMerchStock(pid);
+  updateMerchButtons(pid);
+  const hint = document.getElementById(`merch-hint-${pid}`);
+  if (hint) hint.textContent = '';
+}
+
+function updateMerchSizes(pid) {
+  const d = window._merchData?.[pid]; if (!d) return;
+  const sizes = [...new Set(d.variants.map(v => v.size).filter(Boolean))].sort((a,b) => { const o=['XS','S','M','L','XL','XXL']; return o.indexOf(a)-o.indexOf(b); });
+  sizes.forEach(s => {
+    const btn = document.getElementById(`merch-size-${pid}-${s}`);
+    if (!btn) return;
+    const variant = d.variants.find(v => v.color === d.selectedColor && v.size === s);
+    const inStock = !d.selectedColor || (variant && variant.stock > 0);
+    btn.disabled = !inStock;
+    btn.style.opacity = inStock ? '1' : '0.35';
+    if (d.selectedSize === s && !inStock) { d.selectedSize = null; }
+  });
+}
+
+function updateMerchStock(pid) {
+  const d = window._merchData?.[pid]; if (!d) return;
+  const el = document.getElementById(`merch-stock-${pid}`); if (!el) return;
+  const isSingleSku = !d.variants.some(v => v.color || v.size);
+  const variant = isSingleSku
+    ? d.variants.find(v => !v.color && !v.size)
+    : (d.selectedColor && d.selectedSize ? d.variants.find(v => v.color === d.selectedColor && v.size === d.selectedSize) : null);
+  if (!variant) { if (!isSingleSku) el.textContent = ''; return; }
+  el.textContent = variant.stock <= 0 ? '❌ Plus en stock' : variant.stock === 1 ? '⚠️ Dernier article' : `✓ ${variant.stock} en stock`;
+  el.style.color = variant.stock <= 0 ? '#e87a7a' : variant.stock === 1 ? '#f5c842' : 'var(--text3)';
+}
+
+function updateMerchButtons(pid) {
+  const d = window._merchData?.[pid]; if (!d) return;
+  const isSingleSku = !d.variants.some(v => v.color || v.size);
+  const ready = isSingleSku || (d.selectedColor && d.selectedSize);
+  const variant = isSingleSku
+    ? d.variants.find(v => !v.color && !v.size)
+    : (ready ? d.variants.find(v => v.color === d.selectedColor && v.size === d.selectedSize) : null);
+  const inStock = variant && variant.stock > 0;
+  const btnCash = document.getElementById(`merch-btn-cash-${pid}`);
+  const btnStripe = document.getElementById(`merch-btn-stripe-${pid}`);
+  if (btnCash) { btnCash.disabled = !(ready && inStock); btnCash.style.opacity = (ready && inStock) ? '1' : '0.45'; }
+  if (btnStripe) { btnStripe.disabled = !(ready && inStock); btnStripe.style.opacity = (ready && inStock) ? '1' : '0.45'; }
+}
+
+function toteVariant(pid) {
+  const d = window._merchData?.[pid]; if (!d) return null;
+  const sel = document.getElementById(`tote-phrase-${pid}`);
+  return sel && sel.value ? d.variants.find(v => String(v.id) === sel.value) : null;
+}
+
+function selectTotePhrase(pid) {
+  const v = toteVariant(pid);
+  const info = document.getElementById(`tote-info-${pid}`);
+  const bStripe = document.getElementById(`merch-btn-stripe-${pid}`);
+  const bCash = document.getElementById(`merch-btn-cash-${pid}`);
+  const bOrder = document.getElementById(`tote-btn-order-${pid}`);
+  const inStock = !!v && v.stock > 0;
+  [bStripe, bCash].forEach(b => { if (!b) return; b.style.display = inStock ? '' : 'none'; b.disabled = !inStock; b.style.opacity = inStock ? '1' : '0.45'; });
+  if (bOrder) bOrder.style.display = v && !inStock ? '' : 'none';
+  if (!info) return;
+  if (!v) { info.textContent = ''; return; }
+  info.style.color = inStock ? 'var(--text3)' : '#c47a20';
+  info.textContent = inStock ? '✓ Disponible au studio' : 'Pas encore floqué : Ana te contactera quand le sac sera prêt.';
+}
+
+async function orderTote(pid) {
+  const v = toteVariant(pid); if (!v) return showToast('Choisis une phrase', true);
+  if (!confirm(`Commander le tote bag « ${v.size} » ? Ana te contactera quand le sac sera prêt, paiement au studio.`)) return;
+  try {
+    const { data: { session } } = await db.auth.getSession();
+    const res = await fetch('https://xayixasuyuranscustyw.supabase.co/functions/v1/merch-cash-order', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ variant_id: v.id }),
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'Erreur');
+    showToast('✅ Commande enregistrée ! Ana te contactera quand le sac sera prêt.');
+    setTimeout(() => { showPage('merch'); }, 2500);
+  } catch (e) { showToast(e.message, true); }
+}
+
+async function buyMerchCash(pid) {
+  const d = window._merchData?.[pid]; if (!d) return;
+  const isSingleSku = !d.variants.some(v => v.color || v.size);
+  const isToteSel = !!document.getElementById(`tote-phrase-${pid}`);
+  const variant = isToteSel ? toteVariant(pid) : isSingleSku
+    ? d.variants.find(v => !v.color && !v.size)
+    : d.variants.find(v => v.color === d.selectedColor && v.size === d.selectedSize);
+  if (!variant) return showToast(isToteSel ? 'Choisis une phrase' : 'Sélectionne une taille et une couleur', true);
+  const confirmMsg = isToteSel ? `Réserver le tote bag « ${variant.size} » — à payer en liquide au studio ?` : isSingleSku
+    ? `Réserver ${d.name || 'cet article'} — à payer en liquide au studio ?`
+    : `Réserver ${variant.color} taille ${variant.size} — à payer en liquide au studio ?`;
+  if (!confirm(confirmMsg)) return;
+  try {
+    const { data: { session } } = await db.auth.getSession();
+    const res = await fetch('https://xayixasuyuranscustyw.supabase.co/functions/v1/merch-cash-order', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ variant_id: variant.id }),
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'Erreur');
+    // Mettre le stock local à jour
+    variant.stock--;
+    updateMerchStock(pid); updateMerchButtons(pid);
+    showToast('✅ Commande réservée ! On t\'attend au studio pour le paiement.');
+    setTimeout(() => { showPage('merch'); }, 2000);
+  } catch (e) { showToast(e.message, true); }
+}
+
+async function buyMerchStripe(pid) {
+  const d = window._merchData?.[pid]; if (!d) return;
+  const isSingleSku = !d.variants.some(v => v.color || v.size);
+  const isToteSel = !!document.getElementById(`tote-phrase-${pid}`);
+  const variant = isToteSel ? toteVariant(pid) : isSingleSku
+    ? d.variants.find(v => !v.color && !v.size)
+    : d.variants.find(v => v.color === d.selectedColor && v.size === d.selectedSize);
+  if (!variant) return showToast(isToteSel ? 'Choisis une phrase' : 'Sélectionne une taille et une couleur', true);
+  try {
+    const { data: { session } } = await db.auth.getSession();
+    const res = await fetch('https://xayixasuyuranscustyw.supabase.co/functions/v1/create-merch-checkout', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ variant_id: variant.id }),
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'Erreur');
+    window.location.href = result.url;
+  } catch (e) { showToast(e.message, true); }
+}
+
+
+async function loadProfMerch() {
+  document.getElementById('main-content').innerHTML = '<div class="page-title">Merch</div><div id="merch-content"><div class="loading"><div class="spinner"></div></div></div>';
+  await loadMerchProducts(document.getElementById('merch-content'), '');
+}
+
 </script>
 </body>
 </html>
