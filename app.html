@@ -3915,6 +3915,7 @@ async function loadMerchProducts(el, tabs) {
     const pid = p.id;
     const imgUrl = MERCH_IMAGES[p.name] || '';
     const isTote = /^(Tote bag|Pack 2 tote bags) Yely$/.test(p.name);
+    const isToteSel = p.name === 'Tote bag Yely' && (p.merch_variants || []).length > 1;
     const subtitle = isTote
       ? (/^Pack/.test(p.name) ? '2 tote bags beiges floqués à la main au studio · phrases choisies sur place' : 'Tote bag beige floqué à la main au studio · 12 phrases au choix, à retrouver sur place')
       : (isSingleSku ? 'La Piri × Yely' : 'Pesh Studio × Yely');
@@ -3925,7 +3926,7 @@ async function loadMerchProducts(el, tabs) {
     const singleStockColor = singleVariant
       ? (singleVariant.stock <= 0 ? '#e87a7a' : singleVariant.stock === 1 ? '#c47a20' : 'var(--text3)')
       : 'var(--text3)';
-    const initiallyReady = isSingleSku && singleVariant && singleVariant.stock > 0;
+    const initiallyReady = !isToteSel && isSingleSku && singleVariant && singleVariant.stock > 0;
     const essential = isEssential(p.name);
 
     return `
@@ -3938,7 +3939,15 @@ async function loadMerchProducts(el, tabs) {
             <div style="font-size:14px;font-weight:700;color:var(--violet-light);flex-shrink:0">${(p.price_cents/100).toFixed(0)} €</div>
           </div>
           <div style="font-size:11px;color:var(--text3);margin-top:2px">${subtitle}</div>
-          ${isSingleSku ? `
+          ${isToteSel ? `
+          <div style="margin-top:8px">
+            <select id="tote-phrase-${pid}" onchange="selectTotePhrase(${pid})" style="width:100%;padding:9px 10px;border-radius:10px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-family:inherit">
+              <option value="">Choisis ta phrase…</option>
+              ${(p.merch_variants || []).slice().sort((x,y)=>(y.stock>0)-(x.stock>0) || x.id-y.id).map(v => `<option value="${v.id}">${esc(v.size || '')}${v.stock > 0 ? '' : ' (sur commande)'}</option>`).join('')}
+            </select>
+            <div style="font-size:11px;margin-top:6px;min-height:14px;color:var(--text3)" id="tote-info-${pid}"></div>
+          </div>
+          ` : isSingleSku ? `
           <div style="font-size:11px;margin-top:6px;color:${singleStockColor}" id="merch-stock-${pid}">${singleStockText}</div>
           ` : `
           <div style="margin-top:8px">
@@ -3966,6 +3975,7 @@ async function loadMerchProducts(el, tabs) {
             <button onclick="buyMerchStripe(${pid})" id="merch-btn-stripe-${pid}"
               style="width:100%;padding:11px 12px;border-radius:50px;border:none;background:linear-gradient(135deg,#3D1554,#7B4FA6);color:#fff;font-size:13px;font-weight:700;letter-spacing:.02em;cursor:pointer;box-shadow:0 3px 10px rgba(61,21,84,0.25);opacity:${initiallyReady?'1':'0.45'}"
               ${initiallyReady?'':'disabled'}>💳 Payer par carte</button>
+            <button onclick="orderTote(${pid})" id="tote-btn-order-${pid}" style="display:none;width:100%;padding:11px 12px;border-radius:50px;border:none;background:linear-gradient(135deg,#3D1554,#7B4FA6);color:#fff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(61,21,84,0.25)">🧵 Commander</button>
             <button onclick="buyMerchCash(${pid})" id="merch-btn-cash-${pid}"
               style="width:100%;padding:9px 12px;border-radius:50px;border:1.5px solid rgba(61,21,84,0.3);background:transparent;color:#3D1554;font-size:12px;font-weight:600;cursor:pointer;opacity:${initiallyReady?'1':'0.45'}"
               ${initiallyReady?'':'disabled'}>💵 Payer en liquide au studio</button>
@@ -4098,14 +4108,53 @@ function updateMerchButtons(pid) {
   if (btnStripe) { btnStripe.disabled = !(ready && inStock); btnStripe.style.opacity = (ready && inStock) ? '1' : '0.45'; }
 }
 
+function toteVariant(pid) {
+  const d = window._merchData?.[pid]; if (!d) return null;
+  const sel = document.getElementById(`tote-phrase-${pid}`);
+  return sel && sel.value ? d.variants.find(v => String(v.id) === sel.value) : null;
+}
+
+function selectTotePhrase(pid) {
+  const v = toteVariant(pid);
+  const info = document.getElementById(`tote-info-${pid}`);
+  const bStripe = document.getElementById(`merch-btn-stripe-${pid}`);
+  const bCash = document.getElementById(`merch-btn-cash-${pid}`);
+  const bOrder = document.getElementById(`tote-btn-order-${pid}`);
+  const inStock = !!v && v.stock > 0;
+  [bStripe, bCash].forEach(b => { if (!b) return; b.style.display = inStock ? '' : 'none'; b.disabled = !inStock; b.style.opacity = inStock ? '1' : '0.45'; });
+  if (bOrder) bOrder.style.display = v && !inStock ? '' : 'none';
+  if (!info) return;
+  if (!v) { info.textContent = ''; return; }
+  info.style.color = inStock ? 'var(--text3)' : '#c47a20';
+  info.textContent = inStock ? '✓ Disponible au studio' : 'Pas encore floqué : Ana te contactera quand le sac sera prêt.';
+}
+
+async function orderTote(pid) {
+  const v = toteVariant(pid); if (!v) return showToast('Choisis une phrase', true);
+  if (!confirm(`Commander le tote bag « ${v.size} » ? Ana te contactera quand le sac sera prêt, paiement au studio.`)) return;
+  try {
+    const { data: { session } } = await db.auth.getSession();
+    const res = await fetch('https://xayixasuyuranscustyw.supabase.co/functions/v1/merch-cash-order', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ variant_id: v.id }),
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'Erreur');
+    showToast('✅ Commande enregistrée ! Ana te contactera quand le sac sera prêt.');
+    setTimeout(() => { navigate('merch'); }, 2500);
+  } catch (e) { showToast(e.message, true); }
+}
+
 async function buyMerchCash(pid) {
   const d = window._merchData?.[pid]; if (!d) return;
   const isSingleSku = !d.variants.some(v => v.color || v.size);
-  const variant = isSingleSku
+  const isToteSel = !!document.getElementById(`tote-phrase-${pid}`);
+  const variant = isToteSel ? toteVariant(pid) : isSingleSku
     ? d.variants.find(v => !v.color && !v.size)
     : d.variants.find(v => v.color === d.selectedColor && v.size === d.selectedSize);
-  if (!variant) return showToast('Sélectionne une taille et une couleur', true);
-  const confirmMsg = isSingleSku
+  if (!variant) return showToast(isToteSel ? 'Choisis une phrase' : 'Sélectionne une taille et une couleur', true);
+  const confirmMsg = isToteSel ? `Réserver le tote bag « ${variant.size} » — à payer en liquide au studio ?` : isSingleSku
     ? `Réserver ${d.name || 'cet article'} — à payer en liquide au studio ?`
     : `Réserver ${variant.color} taille ${variant.size} — à payer en liquide au studio ?`;
   if (!confirm(confirmMsg)) return;
@@ -4129,10 +4178,11 @@ async function buyMerchCash(pid) {
 async function buyMerchStripe(pid) {
   const d = window._merchData?.[pid]; if (!d) return;
   const isSingleSku = !d.variants.some(v => v.color || v.size);
-  const variant = isSingleSku
+  const isToteSel = !!document.getElementById(`tote-phrase-${pid}`);
+  const variant = isToteSel ? toteVariant(pid) : isSingleSku
     ? d.variants.find(v => !v.color && !v.size)
     : d.variants.find(v => v.color === d.selectedColor && v.size === d.selectedSize);
-  if (!variant) return showToast('Sélectionne une taille et une couleur', true);
+  if (!variant) return showToast(isToteSel ? 'Choisis une phrase' : 'Sélectionne une taille et une couleur', true);
   try {
     const { data: { session } } = await db.auth.getSession();
     const res = await fetch('https://xayixasuyuranscustyw.supabase.co/functions/v1/create-merch-checkout', {
