@@ -4003,35 +4003,33 @@ async function loadMerchProducts(el, tabs) {
       }).join('')}
     </div>` : '';
 
-  // Lou's code — EN HAUT, bien visible
+  // Lou's code — bandeau compact
   const louHtml = `
-    <div style="background:linear-gradient(135deg,rgba(155,125,219,0.15),rgba(155,125,219,0.05));border:1.5px solid rgba(155,125,219,0.3);border-radius:14px;padding:14px 16px;margin-bottom:18px;display:flex;gap:14px;align-items:center">
-      <div style="font-size:28px;flex-shrink:0">🩱</div>
-      <div style="flex:1;min-width:0">
-        <div style="font-size:13px;font-weight:700;color:var(--violet);margin-bottom:2px">Lou's Pole Wear</div>
-        <div style="font-size:12px;color:var(--text2);line-height:1.4;margin-bottom:8px">-10% sur tout le site chez Lou avec le code :</div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <div style="background:var(--violet);color:var(--ivoire);border-radius:8px;padding:5px 14px;font-size:15px;font-weight:700;letter-spacing:.05em">YELY10</div>
-          <button onclick="navigator.clipboard.writeText('YELY10').then(()=>showToast('Code copié ✓'))" style="background:rgba(155,125,219,0.15);border:1px solid rgba(155,125,219,0.3);border-radius:8px;padding:5px 12px;font-size:11px;color:var(--violet-light);cursor:pointer;font-weight:600">Copier</button>
-        </div>
-      </div>
+    <div style="background:linear-gradient(135deg,rgba(155,125,219,0.15),rgba(155,125,219,0.05));border:1.5px solid rgba(155,125,219,0.3);border-radius:12px;padding:8px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center">
+      <div style="font-size:18px;flex-shrink:0">🩱</div>
+      <div style="flex:1;min-width:0;font-size:12px;color:var(--text2);line-height:1.3"><b style="color:var(--violet)">Lou's Pole Wear</b> · -10% avec le code</div>
+      <div style="background:var(--violet);color:var(--ivoire);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;letter-spacing:.05em">YELY10</div>
+      <button onclick="navigator.clipboard.writeText('YELY10').then(()=>showToast('Code copié ✓'))" style="background:rgba(155,125,219,0.15);border:1px solid rgba(155,125,219,0.3);border-radius:8px;padding:4px 10px;font-size:11px;color:var(--violet-light);cursor:pointer;font-weight:600">Copier</button>
     </div>`;
 
-  // Séparer essentiels et moins essentiels
-  const essential = (products||[]).filter(p => isEssential(p.name));
-  const nonEssential = (products||[]).filter(p => !isEssential(p.name));
+  // Séparer : tote bags en premier, puis essentiels, puis le reste
+  const isToteName = (n) => /^(Tote bag|Pack 2 tote bags) Yely$/.test(n);
+  const totes = (products||[]).filter(p => isToteName(p.name));
+  const isAccName = (n) => /grip|chaussette/.test(norm(n));
+  const accessories = (products||[]).filter(p => !isToteName(p.name) && isAccName(p.name));
+  const essential = (products||[]).filter(p => !isToteName(p.name) && !isAccName(p.name) && isEssential(p.name));
+  const nonEssential = (products||[]).filter(p => !isToteName(p.name) && !isAccName(p.name) && !isEssential(p.name));
+  const secTitle = (id, t, first) => `<div id="${id}" style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin:${first?'0':'18px'} 0 10px;font-weight:600;scroll-margin-top:70px">${t}</div>`;
 
-  const essentialSection = essential.length ? `
-    <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;font-weight:600">Essentiels de pratique</div>
-    ${essential.map(renderProduct).join('')}
-  ` : '';
+  const chips = [totes.length?['merch-sec-totes','👜 Tote bags']:null, accessories.length?['merch-sec-acc','🧦 Grips & chaussettes']:null, essential.length?['merch-sec-ess','🩱 Brassières & shorts']:null, nonEssential.length?['merch-sec-autres','✨ Créations']:null].filter(Boolean);
+  const chipsHtml = chips.length > 1 ? `<div style="display:flex;gap:8px;margin-bottom:14px;overflow-x:auto">${chips.map(([id,l]) => `<button onclick="document.getElementById('${id}').scrollIntoView({behavior:'smooth',block:'start'})" style="flex-shrink:0;padding:7px 14px;border-radius:50px;border:1.5px solid rgba(61,21,84,0.25);background:var(--card);color:var(--text);font-size:12px;font-weight:600;cursor:pointer">${l}</button>`).join('')}</div>` : '';
 
-  const nonEssentialSection = nonEssential.length ? `
-    <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 10px;font-weight:600">Autres articles</div>
-    ${nonEssential.map(renderProduct).join('')}
-  ` : '';
+  const toteSection = totes.length ? secTitle('merch-sec-totes','Tote bags Yely', true) + totes.map(renderProduct).join('') : '';
+  const accSection = accessories.length ? secTitle('merch-sec-acc','Grips & chaussettes', !totes.length) + accessories.map(renderProduct).join('') : '';
+  const essentialSection = essential.length ? secTitle('merch-sec-ess','Brassières & shorts', !totes.length && !accessories.length) + essential.map(renderProduct).join('') : '';
+  const nonEssentialSection = nonEssential.length ? secTitle('merch-sec-autres','Créations', false) + nonEssential.map(renderProduct).join('') : '';
 
-  el.innerHTML = tabs + louHtml + essentialSection + nonEssentialSection + ordersHtml + `<div style="height:12px"></div>`;
+  el.innerHTML = tabs + chipsHtml + toteSection + accSection + essentialSection + nonEssentialSection + louHtml + ordersHtml + `<div style="height:12px"></div>`;
 
   // Stocker les variants en mémoire pour les interactions
   window._merchData = {};
